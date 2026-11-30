@@ -1,0 +1,3204 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>科學任務：拯救太空站 • 單元七：生物與空氣</title>
+  <style>
+    /* ==========================================================================
+       CSS VARIABLES & BRIGHT COSMIC PALETTE (完整保留原版太空視覺設計)
+       ========================================================================== */
+    :root {
+      --bg-deep: #0b1120;
+      --card-bg: #ffffff;
+      --card-surface: #f1f5f9;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-light: #f8fafc;
+
+      --cyan: #06b6d4;
+      --cyan-dark: #0891b2;
+      --gold: #f59e0b;
+      --gold-bright: #fbbf24;
+      --emerald: #10b981;
+      --emerald-dark: #059669;
+      --emerald-bg: #d1fae5;
+      --coral: #f43f5e;
+      --coral-dark: #e11d48;
+      --coral-bg: #ffe4e6;
+      --indigo: #4f46e5;
+
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --shadow-card: 0 18px 40px -10px rgba(0, 0, 0, 0.55);
+      --transition-snappy: all 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: "PingFang HK", "Noto Sans TC", "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-deep);
+      color: var(--text-light);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Non-blocking Starfield Background */
+    .starfield {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(circle at 15% 20%, rgba(79, 70, 229, 0.22) 0%, transparent 45%),
+        radial-gradient(circle at 85% 75%, rgba(6, 182, 212, 0.2) 0%, transparent 45%),
+        linear-gradient(180deg, #090d16 0%, #111b33 100%);
+    }
+
+    .starfield::before,
+    .starfield::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        radial-gradient(2px 2px at 20px 30px, #ffffff, transparent),
+        radial-gradient(2px 2px at 90px 140px, #38bdf8, transparent),
+        radial-gradient(1.5px 1.5px at 160px 60px, #fde047, transparent),
+        radial-gradient(2px 2px at 240px 190px, #ffffff, transparent),
+        radial-gradient(1.5px 1.5px at 310px 110px, #a5b4fc, transparent);
+      background-size: 350px 250px;
+      opacity: 0.55;
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 740px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Top Utility Bar */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      color: #e0f2fe;
+    }
+
+    .audio-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sound-btn {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      color: #fff;
+      padding: 8px 13px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: var(--transition-snappy);
+      touch-action: manipulation;
+    }
+
+    .sound-btn:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .sound-btn.active-voice {
+      background: rgba(6, 182, 212, 0.28);
+      border-color: var(--cyan);
+      color: #bae6fd;
+    }
+
+    /* HUD Panel */
+    .hud-panel {
+      background: rgba(23, 32, 56, 0.92);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: var(--radius-lg);
+      padding: 14px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+    }
+
+    .hud-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .station-status {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .station-svg-wrap {
+      width: 48px;
+      height: 48px;
+      background: #0f172a;
+      border-radius: 12px;
+      border: 1.5px solid rgba(6, 182, 212, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.35s ease;
+    }
+
+    .station-svg-wrap.powered {
+      border-color: var(--emerald);
+      box-shadow: 0 0 14px rgba(16, 185, 129, 0.5);
+    }
+
+    .station-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .station-label {
+      font-size: 0.72rem;
+      letter-spacing: 0.05em;
+      color: #94a3b8;
+      font-weight: 700;
+    }
+
+    .station-power-text {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: #38bdf8;
+    }
+
+    .hud-counters {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .streak-pill {
+      background: linear-gradient(135deg, #f97316, #ec4899);
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 5px 10px;
+      border-radius: 999px;
+      animation: popIn 0.25s ease;
+    }
+
+    .star-counter {
+      background: rgba(245, 158, 11, 0.18);
+      border: 1.5px solid var(--gold);
+      color: var(--gold-bright);
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.96rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: transform 0.22s ease;
+    }
+
+    .star-counter.bounce {
+      transform: scale(1.2);
+      background: rgba(245, 158, 11, 0.35);
+    }
+
+    .progress-section {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #cbd5e1;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 11px;
+      background: #0f172a;
+      border-radius: 999px;
+      position: relative;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--cyan), #38bdf8, var(--emerald));
+      border-radius: 999px;
+      transition: width 0.4s ease;
+      position: relative;
+    }
+
+    .progress-rocket {
+      position: absolute;
+      right: -11px;
+      top: 50%;
+      transform: translateY(-52%);
+      font-size: 1.1rem;
+      pointer-events: none;
+    }
+
+    /* Main Bright Card */
+    .mission-card {
+      background: var(--card-bg);
+      color: var(--text-main);
+      border-radius: var(--radius-lg);
+      padding: 22px 20px;
+      box-shadow: var(--shadow-card);
+      position: relative;
+      overflow: hidden;
+    }
+
+    @media (min-width: 600px) {
+      .mission-card {
+        padding: 30px 32px;
+      }
+    }
+
+    .mission-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 6px;
+      background: linear-gradient(90deg, var(--cyan), var(--indigo), var(--gold));
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Start Screen & Section Selector */
+    .start-screen {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .alert-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--coral-bg);
+      color: var(--coral-dark);
+      font-weight: 800;
+      font-size: 0.8rem;
+      padding: 5px 13px;
+      border-radius: 999px;
+      letter-spacing: 0.05em;
+    }
+
+    .start-title {
+      font-size: clamp(1.5rem, 3.8vw, 2.1rem);
+      font-weight: 900;
+      line-height: 1.22;
+      color: #0f172a;
+    }
+
+    .start-subtitle {
+      font-size: 0.96rem;
+      line-height: 1.55;
+      color: var(--text-muted);
+      max-width: 550px;
+    }
+
+    .section-picker-wrap {
+      width: 100%;
+      text-align: left;
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+      border-radius: var(--radius-md);
+      padding: 14px;
+    }
+
+    .section-picker-title {
+      font-size: 0.84rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: #334155;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .section-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    @media (min-width: 560px) {
+      .section-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .section-choice-btn {
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 11px 13px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      position: relative;
+      z-index: 10;
+      pointer-events: auto;
+      user-select: none;
+      transition: var(--transition-snappy);
+      touch-action: manipulation;
+    }
+
+    .section-choice-btn * {
+      pointer-events: none;
+    }
+
+    .section-choice-btn:hover {
+      border-color: var(--cyan);
+      background: #f0f9ff;
+    }
+
+    .section-choice-btn.selected {
+      border-color: var(--indigo);
+      background: #eef2ff;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.16);
+    }
+
+    .sec-info {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .sec-code {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .sec-desc {
+      font-size: 0.77rem;
+      font-weight: 600;
+      color: #64748b;
+    }
+
+    .sec-badge {
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: #334155;
+      white-space: nowrap;
+    }
+
+    .section-choice-btn.selected .sec-badge {
+      background: var(--indigo);
+      color: #ffffff;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--cyan), var(--indigo));
+      color: #ffffff;
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 15px 28px;
+      font-size: 1.08rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      max-width: 380px;
+      position: relative;
+      z-index: 10;
+      pointer-events: auto;
+      box-shadow: 0 10px 22px rgba(79, 70, 229, 0.35);
+      transition: var(--transition-snappy);
+      touch-action: manipulation;
+    }
+
+    .btn-primary * {
+      pointer-events: none;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 26px rgba(79, 70, 229, 0.45);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    /* Question Screen */
+    .question-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .topic-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #e0f2fe;
+      color: #0369a1;
+      font-size: 0.8rem;
+      font-weight: 800;
+      padding: 5px 12px;
+      border-radius: 999px;
+      letter-spacing: 0.03em;
+    }
+
+    .system-tag {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #64748b;
+    }
+
+    .voice-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #f0f9ff;
+      border: 1.5px solid #bae6fd;
+      border-radius: var(--radius-sm);
+      padding: 7px 12px;
+      margin-bottom: 12px;
+    }
+
+    .voice-status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #0369a1;
+    }
+
+    .waveform {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      height: 15px;
+    }
+
+    .waveform span {
+      display: block;
+      width: 3px;
+      height: 5px;
+      background: var(--cyan-dark);
+      border-radius: 99px;
+    }
+
+    .waveform.speaking span {
+      animation: wavePulse 0.55s ease-in-out infinite alternate;
+    }
+
+    .waveform.speaking span:nth-child(2) { animation-delay: 0.12s; }
+    .waveform.speaking span:nth-child(3) { animation-delay: 0.24s; }
+    .waveform.speaking span:nth-child(4) { animation-delay: 0.36s; }
+    .waveform.speaking span:nth-child(5) { animation-delay: 0.18s; }
+
+    .btn-read-aloud {
+      background: #0284c7;
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+      touch-action: manipulation;
+    }
+
+    .btn-read-aloud:hover {
+      background: #0369a1;
+    }
+
+    /* Hint-Only Visual Stage */
+    .visual-stage {
+      background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
+      border: 2px solid #cbd5e1;
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      min-height: 148px;
+    }
+
+    .hint-badge {
+      position: absolute;
+      top: 8px;
+      left: 10px;
+      background: rgba(245, 158, 11, 0.2);
+      border: 1px solid rgba(251, 191, 36, 0.5);
+      color: #fde047;
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 2px 9px;
+      border-radius: 999px;
+      letter-spacing: 0.04em;
+    }
+
+    .visual-stage svg {
+      width: 100%;
+      max-width: 440px;
+      height: auto;
+      max-height: 132px;
+      display: block;
+      margin-top: 8px;
+    }
+
+    .visual-caption {
+      margin-top: 4px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #94a3b8;
+      text-align: center;
+    }
+
+    @keyframes wavePulse {
+      0% { height: 4px; }
+      100% { height: 15px; }
+    }
+
+    @keyframes svgBob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-3px); }
+    }
+
+    @keyframes svgPulseGlow {
+      0%, 100% { opacity: 0.55; }
+      50% { opacity: 1; }
+    }
+
+    .anim-bob { animation: svgBob 2.4s ease-in-out infinite; }
+    .anim-glow { animation: svgPulseGlow 1.8s ease-in-out infinite; }
+
+    .question-text {
+      font-size: clamp(1.08rem, 2.6vw, 1.28rem);
+      font-weight: 800;
+      line-height: 1.45;
+      color: #0f172a;
+      margin-bottom: 16px;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .option-btn {
+      background: var(--card-surface);
+      border: 2px solid #e2e8f0;
+      border-radius: var(--radius-md);
+      padding: 13px 15px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      line-height: 1.4;
+      color: #1e293b;
+      position: relative;
+      z-index: 10;
+      pointer-events: auto;
+      transition: var(--transition-snappy);
+      width: 100%;
+      touch-action: manipulation;
+    }
+
+    .option-btn * {
+      pointer-events: none;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      background: #f0f9ff;
+      border-color: var(--cyan);
+      transform: translateX(3px);
+    }
+
+    .option-letter {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 0.88rem;
+      color: #334155;
+      flex-shrink: 0;
+    }
+
+    .option-btn:hover:not(:disabled) .option-letter {
+      background: var(--cyan);
+      border-color: var(--cyan);
+      color: #ffffff;
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .option-btn.correct {
+      background: var(--emerald-bg);
+      border-color: var(--emerald);
+      color: #064e3b;
+    }
+
+    .option-btn.correct .option-letter {
+      background: var(--emerald);
+      border-color: var(--emerald);
+      color: #ffffff;
+    }
+
+    .option-btn.wrong {
+      background: var(--coral-bg);
+      border-color: var(--coral);
+      color: #881337;
+    }
+
+    .option-btn.wrong .option-letter {
+      background: var(--coral);
+      border-color: var(--coral);
+      color: #ffffff;
+    }
+
+    .option-btn.dimmed {
+      opacity: 0.55;
+    }
+
+    .feedback-box {
+      margin-top: 16px;
+      border-radius: var(--radius-md);
+      padding: 15px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      animation: popIn 0.25s ease;
+    }
+
+    .feedback-box.success {
+      background: #ecfdf5;
+      border: 2px solid #6ee7b7;
+      color: #065f46;
+    }
+
+    .feedback-box.error {
+      background: #fff1f2;
+      border: 2px solid #fda4af;
+      color: #9f1239;
+    }
+
+    .feedback-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 900;
+      font-size: 1rem;
+    }
+
+    .star-reward-tag {
+      background: var(--gold);
+      color: #ffffff;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+
+    .feedback-fact {
+      font-size: 0.94rem;
+      line-height: 1.55;
+      font-weight: 600;
+    }
+
+    .btn-next {
+      background: #0f172a;
+      color: #ffffff;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 12px 20px;
+      font-size: 0.96rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      align-self: flex-end;
+      width: 100%;
+      position: relative;
+      z-index: 10;
+      pointer-events: auto;
+      touch-action: manipulation;
+    }
+
+    .btn-next * {
+      pointer-events: none;
+    }
+
+    @media (min-width: 480px) {
+      .btn-next {
+        width: auto;
+      }
+    }
+
+    .btn-next:hover {
+      background: #1e293b;
+    }
+
+    /* Debrief Screen */
+    .debrief-screen {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .rank-badge {
+      background: linear-gradient(135deg, #fef3c7, #fde68a);
+      border: 2px solid var(--gold);
+      color: #92400e;
+      padding: 6px 15px;
+      border-radius: 999px;
+      font-weight: 900;
+      font-size: 0.86rem;
+    }
+
+    .score-hero {
+      font-size: clamp(2.2rem, 5.5vw, 3rem);
+      font-weight: 900;
+      color: #0f172a;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stars-showcase {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      max-width: 340px;
+    }
+
+    .star-slot {
+      font-size: 1.45rem;
+    }
+
+    .star-slot.missed {
+      opacity: 0.25;
+      filter: grayscale(1);
+    }
+
+    .station-report-card {
+      width: 100%;
+      background: var(--card-surface);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      text-align: left;
+    }
+
+    .report-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    .debrief-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      width: 100%;
+      align-items: center;
+    }
+
+    @media (min-width: 520px) {
+      .debrief-actions {
+        flex-direction: row;
+        justify-content: center;
+      }
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: #0f172a;
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 14px 22px;
+      font-size: 0.98rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      max-width: 240px;
+      position: relative;
+      z-index: 10;
+      pointer-events: auto;
+      touch-action: manipulation;
+    }
+
+    .btn-secondary * {
+      pointer-events: none;
+    }
+
+    .btn-secondary:hover {
+      background: #cbd5e1;
+    }
+
+    .review-toggle-btn {
+      background: transparent;
+      border: 1.5px solid #cbd5e1;
+      color: #334155;
+      padding: 9px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .review-list {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      text-align: left;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .review-item {
+      background: #fff1f2;
+      border-left: 4px solid var(--coral);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+    }
+
+    .review-item-q {
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 4px;
+    }
+
+    .review-item-a {
+      color: #065f46;
+      font-weight: 700;
+    }
+
+    /* Student Name Input & End Results Chart / Leaderboard */
+    .student-input-wrap {
+      width: 100%;
+      background: #f0f9ff;
+      border: 1.5px solid #bae6fd;
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      text-align: left;
+    }
+
+    .student-input-label {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #0369a1;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .student-name-input {
+      width: 100%;
+      padding: 10px 13px;
+      border-radius: 10px;
+      border: 2px solid #cbd5e1;
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: #0f172a;
+      background: #ffffff;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .student-name-input:focus {
+      border-color: var(--indigo);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+    }
+
+    .student-hud-pill {
+      background: rgba(56, 189, 248, 0.18);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #bae6fd;
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      max-width: 180px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .chart-section-card {
+      width: 100%;
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+      border-radius: var(--radius-md);
+      padding: 14px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .chart-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.86rem;
+      font-weight: 900;
+      color: #0f172a;
+      border-bottom: 1.5px solid #e2e8f0;
+      padding-bottom: 7px;
+    }
+
+    .perf-bar-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .perf-bar-row {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .perf-bar-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    .perf-bar-track {
+      width: 100%;
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .perf-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.5s ease;
+    }
+
+    .leaderboard-table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      max-height: 210px;
+      overflow-y: auto;
+    }
+
+    .leaderboard-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+      text-align: left;
+    }
+
+    .leaderboard-table th {
+      background: #e2e8f0;
+      color: #334155;
+      font-weight: 800;
+      padding: 7px 8px;
+      position: sticky;
+      top: 0;
+    }
+
+    .leaderboard-table td {
+      padding: 7px 8px;
+      border-bottom: 1px solid #e2e8f0;
+      font-weight: 700;
+      color: #1e293b;
+    }
+
+    .leaderboard-table tr.current-student-row {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .leaderboard-table tr.current-student-row td {
+      font-weight: 900;
+      color: #78350f;
+    }
+
+    .btn-clear-chart {
+      background: transparent;
+      border: 1px solid #cbd5e1;
+      color: #64748b;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .btn-clear-chart:hover {
+      background: #fee2e2;
+      color: #b91c1c;
+      border-color: #fca5a5;
+    }
+
+    .flying-star {
+      position: fixed;
+      font-size: 1.8rem;
+      pointer-events: none;
+      z-index: 999;
+      animation: flyToHud 0.6s ease-out forwards;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.94); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes flyToHud {
+      0% { opacity: 1; transform: translate(0, 0) scale(0.7); }
+      100% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(0.5); }
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="starfield" aria-hidden="true"></div>
+
+  <main class="app-shell">
+    <!-- Top Bar -->
+    <header class="top-bar">
+      <div class="brand-badge">
+        <span>🛰️</span>
+        <span>香港初中科學 • 單元七：生物與空氣</span>
+      </div>
+      <div class="audio-controls">
+        <button id="voiceAutoBtn" class="sound-btn" type="button">
+          <span id="voiceAutoIcon">🤐</span>
+          <span id="voiceAutoLabel">自動語音：關</span>
+        </button>
+        <button id="soundToggleBtn" class="sound-btn" type="button">
+          <span id="soundIcon">🔊</span>
+          <span id="soundLabel">音效：開</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Live HUD -->
+    <section id="hudPanel" class="hud-panel hidden" aria-live="polite">
+      <div class="hud-top-row">
+        <div class="station-status">
+          <div id="stationSvgWrap" class="station-svg-wrap">
+            <svg width="38" height="38" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect id="svgPanelL" x="4" y="22" width="14" height="20" rx="2" fill="#334155" stroke="#64748b" stroke-width="2"/>
+              <rect id="svgPanelR" x="46" y="22" width="14" height="20" rx="2" fill="#334155" stroke="#64748b" stroke-width="2"/>
+              <line x1="18" y1="32" x2="46" y2="32" stroke="#94a3b8" stroke-width="3"/>
+              <rect x="24" y="16" width="16" height="32" rx="6" fill="#1e293b" stroke="#cbd5e1" stroke-width="2.5"/>
+              <circle id="svgCore" cx="32" cy="32" r="5" fill="#f43f5e"/>
+              <line x1="32" y1="8" x2="32" y2="16" stroke="#cbd5e1" stroke-width="2"/>
+              <circle id="svgBeacon" cx="32" cy="7" r="2.5" fill="#64748b"/>
+            </svg>
+          </div>
+          <div class="station-info">
+            <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+              <span class="station-label" id="hudSectionLabel">單元七任務</span>
+              <span class="student-hud-pill" id="hudStudentBadge">👨‍🚀 太空學員</span>
+            </div>
+            <span id="stationPowerText" class="station-power-text">10% 電力危急</span>
+          </div>
+        </div>
+
+        <div class="hud-counters">
+          <div id="streakBadge" class="streak-pill hidden">🔥 2連勝！</div>
+          <div id="starCounter" class="star-counter">
+            <span>⭐</span>
+            <span id="starCountNum">0</span>
+            <span style="opacity: 0.75; font-size: 0.82rem;">/ 10</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="progress-section">
+        <div class="progress-meta">
+          <span id="sectorText">第 1 區 / 共 10 區</span>
+          <span id="percentText">已完成 0%</span>
+        </div>
+        <div class="progress-track">
+          <div id="progressFill" class="progress-fill">
+            <span class="progress-rocket" aria-hidden="true">🚀</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Interactive Card -->
+    <section id="missionCard" class="mission-card">
+      <!-- 1. START SCREEN WITH SECTION SELECTOR -->
+      <div id="startScreen" class="start-screen">
+        <div class="alert-pill">⚠️ 軌道實驗室維生系統警報</div>
+
+        <h1 class="start-title">科學任務：<br />拯救太空站</h1>
+        <p class="start-subtitle">
+          全面挑戰香港初中科學 <strong>單元七：生物與空氣（7.1 – 7.7）</strong>！請先輸入你的姓名或班別，再選擇課題分節或啟動「全部課題混合」模式，完成 10 個太空站維生艙區的校準任務。
+        </p>
+
+        <!-- Student Name Input -->
+        <div class="student-input-wrap">
+          <label for="studentNameInput" class="student-input-label">
+            <span>👨‍🚀 太空員登錄（姓名／班別將顯示於結算成績圖表）：</span>
+          </label>
+          <input
+            type="text"
+            id="studentNameInput"
+            class="student-name-input"
+            maxlength="24"
+            placeholder="輸入學生姓名／班別（例如：陳大文 2A）"
+          />
+        </div>
+
+        <!-- Chapter Section Selector -->
+        <div class="section-picker-wrap">
+          <div class="section-picker-title">
+            <span>選擇挑戰課題（每組 10 題）</span>
+            <span style="color: var(--indigo);">單元七（第2A冊）</span>
+          </div>
+          <div id="sectionGrid" class="section-grid" role="radiogroup" aria-label="選擇單元七課題">
+            <button type="button" class="section-choice-btn selected" data-section="ALL" aria-pressed="true" onclick="window.__selectMissionSection && window.__selectMissionSection(this)">
+              <div class="sec-info">
+                <span class="sec-code">🌟 全部課題（綜合挑戰）</span>
+                <span class="sec-desc">從 7.1 – 7.7 各組隨機抽取 2 題</span>
+              </div>
+              <span class="sec-badge">10 題</span>
+            </button>
+            <button type="button" class="section-choice-btn" data-section="7.1" aria-pressed="false" onclick="window.__selectMissionSection && window.__selectMissionSection(this)">
+              <div class="sec-info">
+                <span class="sec-code">💨 7.1 空氣</span>
+                <span class="sec-desc">空氣成分、氣體檢測、性質與應用</span>
+              </div>
+              <span class="sec-badge">10 題</span>
+            </button>
+            <button type="button" class="section-choice-btn" data-section="7.2" aria-pressed="false" onclick="window.__selectMissionSection && window.__selectMissionSection(this)">
+              <div class="sec-info">
+                <span class="sec-code">🌿 7.2 光合作用</span>
+                <span class="sec-desc">反應式、澱粉檢測、對照實驗與食物鏈</span>
+              </div>
+              <span class="sec-badge">10 題</span>
+            </button>
+            <button type="button" class="section-choice-btn" data-section="7.3_7.4" aria-pressed="false" onclick="window.__selectMissionSection && window.__selectMissionSection(this)">
+              <div class="sec-info">
+                <span class="sec-code">🍃 7.3 &amp; 7.4 呼吸作用與植物氣體交換</span>
+                <span class="sec-desc">能量釋放、碳酸氫鹽指示劑與氣孔</span>
+              </div>
+              <span class="sec-badge">10 題</span>
+            </button>
+            <button type="button" class="section-choice-btn" data-section="7.5" aria-pressed="false" onclick="window.__selectMissionSection && window.__selectMissionSection(this)">
+              <div class="sec-info">
+                <span class="sec-code">🫁 7.5 動物的氣體交換</span>
+                <span class="sec-desc">呼吸系統、氣囊氣體交換與吸煙危害</span>
+              </div>
+              <span class="sec-badge">10 題</span>
+            </button>
+            <button type="button" class="section-choice-btn" data-section="7.6_7.7" aria-pressed="false" onclick="window.__selectMissionSection && window.__selectMissionSection(this)">
+              <div class="sec-info">
+                <span class="sec-code">🌍 7.6 &amp; 7.7 氣體平衡與空氣質素</span>
+                <span class="sec-desc">温室效應、全球暖化、污染物與指數</span>
+              </div>
+              <span class="sec-badge">10 題</span>
+            </button>
+          </div>
+        </div>
+
+        <button id="launchBtn" class="btn-primary" type="button" onclick="window.__startScienceMission && window.__startScienceMission()">
+          <span id="launchBtnText">啟動全部課題綜合挑戰</span>
+          <span>🚀</span>
+        </button>
+      </div>
+
+      <!-- 2. QUIZ QUESTION SCREEN -->
+      <div id="quizScreen" class="hidden">
+        <div class="question-header">
+          <span id="topicTag" class="topic-tag">💨 7.1 空氣</span>
+          <span id="systemTag" class="system-tag">第 01 區：氣體分析艙</span>
+        </div>
+
+        <div class="voice-bar">
+          <div class="voice-status">
+            <div id="voiceWaveform" class="waveform" aria-hidden="true">
+              <span></span><span></span><span></span><span></span><span></span>
+            </div>
+            <span id="voiceStatusText">AI 粵語指揮官待命</span>
+          </div>
+          <button id="readAloudBtn" class="btn-read-aloud" type="button">
+            <span>🔊</span>
+            <span id="readAloudBtnText">朗讀題目</span>
+          </button>
+        </div>
+
+        <div class="visual-stage" aria-hidden="true">
+          <span class="hint-badge">💡 實驗圖像提示</span>
+          <div id="visualSvgContainer" style="width: 100%; display: flex; justify-content: center;"></div>
+          <div id="visualCaption" class="visual-caption">實驗裝置圖示</div>
+        </div>
+
+        <h2 id="questionText" class="question-text">正在載入題目...</h2>
+
+        <div id="optionsGrid" class="options-grid" role="group" aria-label="答案選項"></div>
+
+        <div id="feedbackBox" class="feedback-box hidden" aria-live="polite">
+          <div class="feedback-header">
+            <span id="feedbackTitle">✅ 艙區校準成功！</span>
+            <span id="starRewardTag" class="star-reward-tag">+1 ⭐ 能量星</span>
+          </div>
+          <p id="feedbackFact" class="feedback-fact"></p>
+          <button id="nextBtn" class="btn-next" type="button">
+            <span id="nextBtnText">前往下一區</span>
+            <span>→</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 3. FINAL SCORE SCREEN -->
+      <div id="debriefScreen" class="debrief-screen hidden">
+        <div id="rankBadge" class="rank-badge">👑 宇宙首席指揮官</div>
+        <h2 id="debriefHeadline" class="start-title">任務完成！</h2>
+
+        <div class="score-hero">
+          <span id="finalScoreNum">10</span>
+          <span style="font-size: 1.4rem; color: #64748b;">/ 10 ⭐</span>
+        </div>
+
+        <div id="starsShowcase" class="stars-showcase"></div>
+
+        <p id="debriefMessage" class="start-subtitle"></p>
+
+        <div class="station-report-card">
+          <div class="report-row">
+            <span>執勤太空員：</span>
+            <span id="finalStudentStat" style="color: #0369a1; font-weight: 900;">👨‍🚀 太空學員</span>
+          </div>
+          <div class="report-row">
+            <span>完成課題單元：</span>
+            <span id="finalSectionStat" style="color: var(--indigo); font-weight: 900;">全部課題混合</span>
+          </div>
+          <div class="report-row">
+            <span>太空站電力恢復：</span>
+            <span id="finalPowerStat" style="color: var(--emerald-dark); font-weight: 900;">100% 全面運作</span>
+          </div>
+          <div class="report-row">
+            <span>最高連勝紀錄：</span>
+            <span id="finalStreakStat" style="color: #ea580c; font-weight: 900;">🔥 連續答對 5 題</span>
+          </div>
+        </div>
+
+        <!-- Topic Accuracy Bar Chart -->
+        <div class="chart-section-card">
+          <div class="chart-card-header">
+            <span>📊 本局課題掌握度分析圖</span>
+            <span id="overallAccuracyTag" style="color: var(--indigo);">準確率 100%</span>
+          </div>
+          <div id="perfBarList" class="perf-bar-list"></div>
+        </div>
+
+        <!-- Student Results Leaderboard Chart -->
+        <div class="chart-section-card">
+          <div class="chart-card-header">
+            <span>🏆 太空站任務成績排行榜（Chart）</span>
+            <button id="clearChartBtn" class="btn-clear-chart" type="button">清除紀錄</button>
+          </div>
+          <div class="leaderboard-table-wrap">
+            <table class="leaderboard-table">
+              <thead>
+                <tr>
+                  <th>排名</th>
+                  <th>學生姓名／班別</th>
+                  <th>挑戰課題</th>
+                  <th>得分</th>
+                  <th>電力</th>
+                </tr>
+              </thead>
+              <tbody id="leaderboardBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <button id="toggleReviewBtn" class="review-toggle-btn hidden" type="button">
+          🔍 重溫錯題解析（共 <span id="missedCountSpan">0</span> 題）
+        </button>
+        <div id="reviewList" class="review-list hidden"></div>
+
+        <div class="debrief-actions">
+          <button id="replayBtn" class="btn-primary" type="button">
+            <span>再次挑戰本課題</span>
+            <span>🔄</span>
+          </button>
+          <button id="changeSectionBtn" class="btn-secondary" type="button">
+            <span>選擇其他課題</span>
+            <span>📚</span>
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    /**
+     * ==========================================================================
+     * 香港初中科學 — 單元七：生物與空氣（第2A冊 7.1 – 7.7）
+     * 50 題完整題庫（5 個分組各 10 題：7.1、7.2、7.3&7.4、7.5、7.6&7.7）
+     * 每題均附有「提示性實驗 SVG 圖示」，協助學生聯想實驗裝置而不會直接洩漏答案。
+     * ==========================================================================
+     */
+
+    const SVG_HINTS = {
+      // 7.1 空氣成分與氣體檢測
+      airPieChart: `
+        <svg viewBox="0 0 420 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="95" cy="60" r="44" fill="#1e293b" stroke="#38bdf8" stroke-width="2.5"/>
+          <path d="M95 60 L95 16 A44 44 0 1 1 54 76 Z" fill="#0284c7" opacity="0.75"/>
+          <path d="M95 60 L54 76 A44 44 0 0 1 92 16 Z" fill="#10b981" opacity="0.8"/>
+          <line x1="95" y1="60" x2="95" y2="16" stroke="#fde047" stroke-width="2.5"/>
+          <text x="165" y="42" fill="#38bdf8" font-size="11" font-weight="bold">氣體 A：78%</text>
+          <text x="165" y="62" fill="#6ee7b7" font-size="11" font-weight="bold">氣體 B：21%</text>
+          <text x="165" y="82" fill="#fde047" font-size="11" font-weight="bold">氣體 C：0.04% + 其他氣體</text>
+        </svg>`,
+      glowingSplintTest: `
+        <svg viewBox="0 0 420 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="85" y="16" width="38" height="86" rx="16" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5"/>
+          <line class="anim-bob" x1="104" y1="8" x2="104" y2="66" stroke="#d97706" stroke-width="5" stroke-linecap="round"/>
+          <circle class="anim-glow" cx="104" cy="68" r="7" fill="#f97316"/>
+          <circle cx="104" cy="68" r="3" fill="#fef08a"/>
+          <text x="155" y="44" fill="#fde047" font-size="11" font-weight="bold">檢測氣體：氧氣（能助燃）</text>
+          <text x="155" y="66" fill="#bae6fd" font-size="10" font-weight="bold">觀察：把有餘燼的木條放進試管內</text>
+          <text x="155" y="84" fill="#6ee7b7" font-size="10" font-weight="bold">現象：木條會出現什麼變化？</text>
+        </svg>`,
+      co2LiquidTests: `
+        <svg viewBox="0 0 420 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="52" y="18" width="34" height="76" rx="14" fill="#0f172a" stroke="#94a3b8" stroke-width="2"/>
+          <path d="M54 56 H84 V80 A12 12 0 0 1 54 80 Z" fill="#ef4444" opacity="0.8"/>
+          <circle class="anim-bob" cx="69" cy="68" r="3" fill="#ffffff"/>
+          <text x="26" y="110" fill="#fda4af" font-size="10" font-weight="bold">碳酸氫鹽指示劑</text>
+          <rect x="225" y="18" width="34" height="76" rx="14" fill="#0f172a" stroke="#94a3b8" stroke-width="2"/>
+          <path d="M227 56 H257 V80 A12 12 0 0 1 227 80 Z" fill="#e2e8f0" opacity="0.45"/>
+          <circle class="anim-bob" cx="242" cy="68" r="3" fill="#38bdf8"/>
+          <text x="218" y="110" fill="#cbd5e1" font-size="10" font-weight="bold">無色石灰水</text>
+          <text x="285" y="54" fill="#fde047" font-size="10" font-weight="bold">通入 CO₂ 後</text>
+          <text x="285" y="74" fill="#6ee7b7" font-size="10" font-weight="bold">觀察兩種溶液變化</text>
+        </svg>`,
+      cobaltPaperTest: `
+        <svg viewBox="0 0 420 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="65" y="32" width="84" height="48" rx="6" fill="#2563eb" stroke="#93c5fd" stroke-width="2.5"/>
+          <text x="76" y="60" fill="#dbeafe" font-size="10" font-weight="bold">乾燥藍色試紙</text>
+          <text x="172" y="60" fill="#fde047" font-size="18" font-weight="bold">+ 💧 →</text>
+          <rect class="anim-glow" x="245" y="32" width="84" height="48" rx="6" fill="#f472b6" stroke="#fbcfe8" stroke-width="2.5"/>
+          <text x="260" y="60" fill="#831843" font-size="10" font-weight="bold">接觸水後變色</text>
+          <text x="128" y="104" fill="#bae6fd" font-size="10" font-weight="bold">檢測工具：乾燥氯化鈷試紙</text>
+        </svg>`,
+      gasPropertiesApps: `
+        <svg viewBox="0 0 420 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="34" y="22" width="106" height="72" rx="10" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+          <text x="58" y="46" fill="#7dd3fc" font-size="11" font-weight="bold">❄️ −78 °C</text>
+          <text x="48" y="68" fill="#cbd5e1" font-size="10" font-weight="bold">固態 → 氣態</text>
+          <text x="54" y="84" fill="#94a3b8" font-size="9" font-weight="bold">不經過液態</text>
+          <rect x="158" y="22" width="106" height="72" rx="10" fill="#0f172a" stroke="#818cf8" stroke-width="2"/>
+          <text x="180" y="46" fill="#a5b4fc" font-size="11" font-weight="bold">🧊 −196 °C</text>
+          <text x="174" y="68" fill="#cbd5e1" font-size="10" font-weight="bold">性質不活躍</text>
+          <text x="172" y="84" fill="#94a3b8" font-size="9" font-weight="bold">食品包裝／冷凍</text>
+          <rect x="282" y="22" width="106" height="72" rx="10" fill="#0f172a" stroke="#f97316" stroke-width="2"/>
+          <text x="304" y="46" fill="#fdba74" font-size="11" font-weight="bold">🔥 高溫火焰</text>
+          <text x="298" y="68" fill="#cbd5e1" font-size="10" font-weight="bold">助燃／切割金屬</text>
+          <text x="302" y="84" fill="#94a3b8" font-size="9" font-weight="bold">協助病人呼吸</text>
+        </svg>`,
+
+      // 7.2 光合作用與澱粉檢測
+      photosynthesisLeaf: `
+        <svg viewBox="0 0 420 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M135 62 C165 24, 245 24, 285 62 C245 100, 165 100, 135 62 Z" fill="#15803d" stroke="#4ade80" stroke-width="2.5"/>
+          <line x1="135" y1="62" x2="285" y2="62" stroke="#86efac" stroke-width="2"/>
+          <path class="anim-glow" d="M180 10 L195 34 M205 8 L215 32" stroke="#fbbf24" stroke-width="3" stroke-linecap="round"/>
+          <text x="168" y="18" fill="#fde047" font-size="10" font-weight="bold">☀️ 光能</text>
+          <text x="24" y="46" fill="#7dd3fc" font-size="10" font-weight="bold">反應物 1 + 反應物 2 →</text>
+          <text x="295" y="46" fill="#fdba74" font-size="10" font-weight="bold">→ 生成物 + 副產品</text>
+          <text x="176" y="112" fill="#86efac" font-size="10" font-weight="bold">綠色色素：葉綠素</text>
+        </svg>`,
+      starchTestSteps: `
+        <svg viewBox="0 0 420 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="24" y="24" width="66" height="58" rx="4" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+          <rect x="26" y="42" width="62" height="38" fill="#0284c7" opacity="0.55"/>
+          <text x="38" y="100" fill="#7dd3fc" font-size="10" font-weight="bold">1. 沸水</text>
+          <text x="98" y="58" fill="#fbbf24" font-size="14" font-weight="bold">→</text>
+          <rect x="122" y="24" width="66" height="58" rx="4" fill="#0f172a" stroke="#10b981" stroke-width="2"/>
+          <rect x="137" y="34" width="36" height="44" rx="8" fill="#1e293b" stroke="#6ee7b7" stroke-width="1.5"/>
+          <text x="130" y="100" fill="#6ee7b7" font-size="10" font-weight="bold">2. 熱酒精</text>
+          <text x="196" y="58" fill="#fbbf24" font-size="14" font-weight="bold">→</text>
+          <rect x="220" y="24" width="66" height="58" rx="4" fill="#0f172a" stroke="#94a3b8" stroke-width="2"/>
+          <text x="228" y="100" fill="#cbd5e1" font-size="10" font-weight="bold">3. 熱水清洗</text>
+          <text x="294" y="58" fill="#fbbf24" font-size="14" font-weight="bold">→</text>
+          <ellipse cx="356" cy="64" rx="36" ry="14" fill="#334155" stroke="#fbbf24" stroke-width="2"/>
+          <circle class="anim-bob" cx="356" cy="36" r="6" fill="#d97706"/>
+          <text x="334" y="100" fill="#fde047" font-size="10" font-weight="bold">4. 加碘液</text>
+        </svg>`,
+      destarchAndControl: `
+        <svg viewBox="0 0 420 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="34" y="20" width="120" height="72" rx="8" fill="#090d16" stroke="#64748b" stroke-width="2" stroke-dasharray="4 3"/>
+          <text x="58" y="50" fill="#cbd5e1" font-size="11" font-weight="bold">🌑 黑暗環境</text>
+          <text x="52" y="70" fill="#94a3b8" font-size="10" font-weight="bold">放置至少 24 小時</text>
+          <path d="M210 60 C235 28, 315 28, 345 60 C315 92, 235 92, 210 60 Z" fill="#16a34a" stroke="#4ade80" stroke-width="2"/>
+          <rect x="260" y="34" width="34" height="52" fill="#cbd5e1" stroke="#475569" stroke-width="2"/>
+          <text x="266" y="64" fill="#0f172a" font-size="9" font-weight="bold">遮光</text>
+          <text x="224" y="108" fill="#fde047" font-size="10" font-weight="bold">實驗裝置 vs 對照裝置</text>
+        </svg>`,
+      sodaLimeSetup: `
+        <svg viewBox="0 0 420 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="70" y="18" width="110" height="82" rx="16" fill="#0f172a" stroke="#38bdf8" stroke-width="2" stroke-dasharray="4 2"/>
+          <path d="M100 52 C115 34, 145 34, 155 52 C145 70, 115 70, 100 52 Z" fill="#16a34a"/>
+          <rect class="anim-bob" x="102" y="74" width="46" height="16" rx="4" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>
+          <text x="108" y="85" fill="#0f172a" font-size="8" font-weight="bold">吸收劑</text>
+          <text x="205" y="48" fill="#fde047" font-size="11" font-weight="bold">密封透明袋內的化學品</text>
+          <text x="205" y="68" fill="#bae6fd" font-size="10" font-weight="bold">作用：除去袋內空氣中的 CO₂</text>
+        </svg>`,
+      foodChainDiagram: `
+        <svg viewBox="0 0 420 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="26" y="34" width="84" height="48" rx="10" fill="#064e3b" stroke="#34d399" stroke-width="2"/>
+          <text x="48" y="62" fill="#6ee7b7" font-size="12" font-weight="bold">🌱 草</text>
+          <text x="122" y="63" fill="#fde047" font-size="18" font-weight="bold">→</text>
+          <rect x="158" y="34" width="84" height="48" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+          <text x="180" y="62" fill="#7dd3fc" font-size="12" font-weight="bold">🐇 兔</text>
+          <text x="254" y="63" fill="#fde047" font-size="18" font-weight="bold">→</text>
+          <rect x="290" y="34" width="96" height="48" rx="10" fill="#1e293b" stroke="#f97316" stroke-width="2"/>
+          <text x="312" y="62" fill="#fdba74" font-size="12" font-weight="bold">🦊 狐狸</text>
+          <text x="115" y="104" fill="#cbd5e1" font-size="10" font-weight="bold">化學能沿食物鏈轉移的方向</text>
+        </svg>`,
+
+      // 7.3 & 7.4 呼吸作用與植物氣體交換
+      respirationEquation: `
+        <svg viewBox="0 0 420 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="28" y="32" width="145" height="48" rx="10" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/>
+          <text x="42" y="60" fill="#fde047" font-size="11" font-weight="bold">食物（葡萄糖） + 氧</text>
+          <text x="188" y="62" fill="#38bdf8" font-size="18" font-weight="bold">→</text>
+          <rect x="225" y="32" width="165" height="48" rx="10" fill="#0f172a" stroke="#10b981" stroke-width="2"/>
+          <text x="242" y="60" fill="#6ee7b7" font-size="11" font-weight="bold">生成物 + 釋放有用能量</text>
+          <text x="122" y="102" fill="#bae6fd" font-size="10" font-weight="bold">活細胞分解食物釋放能量的過程</text>
+        </svg>`,
+      indicatorColorScale: `
+        <svg viewBox="0 0 420 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="34" y="24" width="104" height="58" rx="8" fill="#7e22ce" stroke="#d8b4fe" stroke-width="2"/>
+          <text x="52" y="50" fill="#f3e8ff" font-size="10" font-weight="bold">CO₂ &lt; 0.04%</text>
+          <text x="64" y="68" fill="#ffffff" font-size="11" font-weight="bold">紫色</text>
+          <rect x="158" y="24" width="104" height="58" rx="8" fill="#dc2626" stroke="#fca5a5" stroke-width="2"/>
+          <text x="176" y="50" fill="#fee2e2" font-size="10" font-weight="bold">CO₂ ≈ 0.04%</text>
+          <text x="188" y="68" fill="#ffffff" font-size="11" font-weight="bold">紅色</text>
+          <rect x="282" y="24" width="104" height="58" rx="8" fill="#eab308" stroke="#fef08a" stroke-width="2"/>
+          <text x="300" y="50" fill="#422006" font-size="10" font-weight="bold">CO₂ &gt; 0.04%</text>
+          <text x="312" y="68" fill="#422006" font-size="11" font-weight="bold">黃色</text>
+          <text x="128" y="104" fill="#cbd5e1" font-size="10" font-weight="bold">碳酸氫鹽指示劑顏色對照表</text>
+        </svg>`,
+      plantGasExchange: `
+        <svg viewBox="0 0 420 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="52" y="18" width="110" height="72" rx="10" fill="#0f172a" stroke="#fbbf24" stroke-width="2"/>
+          <text x="72" y="38" fill="#fde047" font-size="11" font-weight="bold">☀️ 有光環境</text>
+          <text x="64" y="60" fill="#86efac" font-size="10" font-weight="bold">光合作用 vs 呼吸作用</text>
+          <text x="74" y="78" fill="#c084fc" font-size="10" font-weight="bold">指示劑顏色變化？</text>
+          <rect x="248" y="18" width="110" height="72" rx="10" fill="#0f172a" stroke="#64748b" stroke-width="2"/>
+          <text x="268" y="38" fill="#cbd5e1" font-size="11" font-weight="bold">🌑 黑暗環境</text>
+          <text x="264" y="60" fill="#94a3b8" font-size="10" font-weight="bold">只進行哪種作用？</text>
+          <text x="270" y="78" fill="#fde047" font-size="10" font-weight="bold">指示劑顏色變化？</text>
+        </svg>`,
+      stomataLeaf: `
+        <svg viewBox="0 0 420 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="145" cy="60" rx="52" ry="32" fill="#166534" stroke="#4ade80" stroke-width="2.5"/>
+          <ellipse cx="145" cy="60" rx="16" ry="7" fill="#0f172a" stroke="#bbf7d0" stroke-width="2"/>
+          <path class="anim-bob" d="M145 20 V48 M145 72 V100" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="3 3"/>
+          <text x="225" y="46" fill="#86efac" font-size="11" font-weight="bold">葉片表面的微細小孔</text>
+          <text x="225" y="68" fill="#7dd3fc" font-size="10" font-weight="bold">供氧和二氧化碳進出葉片</text>
+        </svg>`,
+
+      // 7.5 動物的氣體交換
+      inhaledExhaledAir: `
+        <svg viewBox="0 0 420 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="40" y="22" width="140" height="74" rx="10" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+          <text x="72" y="44" fill="#7dd3fc" font-size="11" font-weight="bold">吸入的空氣</text>
+          <text x="58" y="66" fill="#cbd5e1" font-size="10" font-weight="bold">氧：約 21% | CO₂：0.04%</text>
+          <text x="76" y="84" fill="#94a3b8" font-size="9" font-weight="bold">溫度與水汽較低</text>
+          <text x="198" y="64" fill="#fde047" font-size="16" font-weight="bold">⇄</text>
+          <rect x="236" y="22" width="144" height="74" rx="10" fill="#0f172a" stroke="#f43f5e" stroke-width="2"/>
+          <text x="268" y="44" fill="#fda4af" font-size="11" font-weight="bold">呼出的空氣</text>
+          <text x="254" y="66" fill="#cbd5e1" font-size="10" font-weight="bold">比較氧、CO₂、水汽含量</text>
+          <text x="278" y="84" fill="#94a3b8" font-size="9" font-weight="bold">以及溫度變化</text>
+        </svg>`,
+      respiratoryPathway: `
+        <svg viewBox="0 0 420 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="195" y="12" width="18" height="36" rx="4" fill="#334155" stroke="#f472b6" stroke-width="2"/>
+          <path d="M195 48 L165 72 M213 48 L243 72" stroke="#f472b6" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="156" cy="80" r="10" fill="#be185d" fill-opacity="0.4" stroke="#f9a8d4" stroke-width="1.5"/>
+          <circle cx="252" cy="80" r="10" fill="#be185d" fill-opacity="0.4" stroke="#f9a8d4" stroke-width="1.5"/>
+          <text x="36" y="106" fill="#fbcfe8" font-size="10" font-weight="bold">鼻孔 → 鼻腔 → 氣管 → 支氣管 → 小支氣管 → 氣囊</text>
+        </svg>`,
+      respiratoryAirSac: `
+        <svg viewBox="0 0 420 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M125 14 V38 C95 44, 82 70, 96 92 C110 110, 152 110, 166 92 C180 70, 167 44, 137 38 V14" fill="#be185d" fill-opacity="0.35" stroke="#f472b6" stroke-width="2.5"/>
+          <path d="M74 84 C96 114, 166 114, 188 84" stroke="#ef4444" stroke-width="6" stroke-linecap="round"/>
+          <text x="210" y="42" fill="#fbcfe8" font-size="11" font-weight="bold">肺部氣體交換部位</text>
+          <text x="210" y="64" fill="#7dd3fc" font-size="10" font-weight="bold">氣體 X 進入微血管血液</text>
+          <text x="210" y="84" fill="#fde047" font-size="10" font-weight="bold">氣體 Y 從血液進入氣囊</text>
+        </svg>`,
+      smokingEffects: `
+        <svg viewBox="0 0 420 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="44" y="46" width="110" height="18" rx="4" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>
+          <rect x="44" y="46" width="32" height="18" rx="3" fill="#d97706"/>
+          <circle class="anim-glow" cx="156" cy="55" r="7" fill="#ef4444"/>
+          <path d="M168 42 Q178 24 188 42" stroke="#94a3b8" stroke-width="2.5" fill="none"/>
+          <text x="206" y="40" fill="#fda4af" font-size="11" font-weight="bold">香煙煙霧有害物質：</text>
+          <text x="206" y="60" fill="#fde047" font-size="10" font-weight="bold">焦油、一氧化碳、尼古丁</text>
+          <text x="206" y="78" fill="#cbd5e1" font-size="10" font-weight="bold">破壞氣囊壁及降低氣體交換效率</text>
+        </svg>`,
+
+      // 7.6 & 7.7 大自然平衡與空氣質素
+      natureBalance: `
+        <svg viewBox="0 0 420 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="44" y="22" width="115" height="68" rx="12" fill="#064e3b" stroke="#34d399" stroke-width="2"/>
+          <text x="68" y="50" fill="#6ee7b7" font-size="11" font-weight="bold">🌳 綠色植物</text>
+          <text x="72" y="70" fill="#a7f3d0" font-size="10" font-weight="bold">光合作用</text>
+          <path class="anim-glow" d="M168 42 H252" stroke="#38bdf8" stroke-width="3"/>
+          <polygon points="252,37 262,42 252,47" fill="#38bdf8"/>
+          <path class="anim-glow" d="M252 72 H168" stroke="#fbbf24" stroke-width="3"/>
+          <polygon points="168,67 158,72 168,77" fill="#fbbf24"/>
+          <rect x="264" y="22" width="115" height="68" rx="12" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/>
+          <text x="284" y="50" fill="#fde047" font-size="11" font-weight="bold">🦌 動物與植物</text>
+          <text x="292" y="70" fill="#fef08a" font-size="10" font-weight="bold">呼吸作用</text>
+        </svg>`,
+      greenhouseEffect: `
+        <svg viewBox="0 0 420 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="115" cy="62" r="34" fill="#0284c7" stroke="#34d399" stroke-width="3"/>
+          <circle class="anim-glow" cx="115" cy="62" r="46" stroke="#fbbf24" stroke-width="2" stroke-dasharray="5 4"/>
+          <text x="184" y="42" fill="#fde047" font-size="11" font-weight="bold">温室氣體困住太陽熱能</text>
+          <text x="184" y="64" fill="#7dd3fc" font-size="10" font-weight="bold">CO₂ 上升 → 加劇温室效應</text>
+          <text x="184" y="84" fill="#fda4af" font-size="10" font-weight="bold">引發全球暖化與氣候反常</text>
+        </svg>`,
+      airQualityPollutants: `
+        <svg viewBox="0 0 420 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="48" y="48" width="76" height="52" rx="4" fill="#334155" stroke="#94a3b8" stroke-width="2"/>
+          <rect x="62" y="22" width="14" height="26" fill="#475569"/>
+          <rect x="92" y="22" width="14" height="26" fill="#475569"/>
+          <circle class="anim-bob" cx="72" cy="14" r="7" fill="#94a3b8" opacity="0.7"/>
+          <circle class="anim-bob" cx="104" cy="12" r="9" fill="#cbd5e1" opacity="0.6"/>
+          <text x="155" y="42" fill="#fda4af" font-size="11" font-weight="bold">燃燒化石燃料釋出空氣污染物</text>
+          <text x="155" y="64" fill="#fde047" font-size="10" font-weight="bold">損害眼睛、腦部及呼吸系統</text>
+          <text x="155" y="84" fill="#7dd3fc" font-size="10" font-weight="bold">監測指標：空氣質素健康指數</text>
+        </svg>`
+    };
+
+    const QUESTION_BANK = [
+      // =========================================================================
+      // 7.1 空氣（10 題）
+      // =========================================================================
+      {
+        section: "7.1",
+        topic: "💨 7.1 空氣",
+        system: "第 01 區：大氣分析艙",
+        caption: "大氣成分比例分析圖",
+        visualSvg: SVG_HINTS.airPieChart,
+        question: "空氣是多種氣體的混合物，當中含量最高的兩種氣體及其大約百分比分別是什麼？",
+        options: [
+          "氮（78%）和氧（21%）",
+          "氧（78%）和氮（21%）",
+          "氮（78%）和二氧化碳（21%）",
+          "氧（78%）和二氧化碳（0.04%）"
+        ],
+        correctIndex: 0,
+        fact: "空氣的主要成分包括氮（約 78%）、氧（約 21%）、二氧化碳（約 0.04%）、貴氣體、水汽和其他氣體。"
+      },
+      {
+        section: "7.1",
+        topic: "💨 7.1 空氣",
+        system: "第 02 區：氣體檢測實驗室",
+        caption: "有餘燼的木條檢測裝置",
+        visualSvg: SVG_HINTS.glowingSplintTest,
+        question: "在實驗室中，我們如何檢測一支試管內是否含有高濃度的氧？",
+        options: [
+          "把有餘燼的木條放進試管，觀察木條是否重燃",
+          "加入石灰水，觀察是否由無色變成乳濁",
+          "加入碳酸氫鹽指示劑，觀察是否由紅色變成黃色",
+          "用乾燥氯化鈷試紙接觸，觀察是否變成粉紅色"
+        ],
+        correctIndex: 0,
+        fact: "氧能助燃，因此會使有餘燼的木條重燃。"
+      },
+      {
+        section: "7.1",
+        topic: "💨 7.1 空氣",
+        system: "第 03 區：化學檢測台",
+        caption: "碳酸氫鹽指示劑與石灰水檢測裝置",
+        visualSvg: SVG_HINTS.co2LiquidTests,
+        question: "把二氧化碳通入「碳酸氫鹽指示劑」和「石灰水」時，分別會出現什麼顏色變化？",
+        options: [
+          "碳酸氫鹽指示劑由紅色變成黃色；石灰水由無色變成乳濁",
+          "碳酸氫鹽指示劑由藍色變成粉紅色；石灰水由乳濁變成無色",
+          "碳酸氫鹽指示劑由黃色變成紫色；石灰水保持無色",
+          "碳酸氫鹽指示劑由紅色變成綠色；石灰水變成藍黑色"
+        ],
+        correctIndex: 0,
+        fact: "二氧化碳能使碳酸氫鹽指示劑由紅色變成黃色，並使石灰水由無色變成乳濁。"
+      },
+      {
+        section: "7.1",
+        topic: "💨 7.1 空氣",
+        system: "第 04 區：濕度感應器",
+        caption: "乾燥氯化鈷試紙檢測裝置",
+        visualSvg: SVG_HINTS.cobaltPaperTest,
+        question: "要檢測樣本中是否含有水，可使用「乾燥氯化鈷試紙」，當它接觸到水時會有什麼變化？",
+        options: [
+          "由藍色變成粉紅色",
+          "由粉紅色變成藍色",
+          "由棕色變成藍黑色",
+          "由紅色變成黃色"
+        ],
+        correctIndex: 0,
+        fact: "乾燥氯化鈷試紙原本是藍色的，接觸到水或水汽後會變成粉紅色。"
+      },
+      {
+        section: "7.1",
+        topic: "💨 7.1 空氣",
+        system: "第 05 區：惰性氣體庫",
+        caption: "空氣主要成分的檢測特性",
+        visualSvg: SVG_HINTS.airPieChart,
+        question: "關於「氮」的檢測方法，下列哪一項敘述是正確的？",
+        options: [
+          "沒有簡單的檢測方法去檢測氮",
+          "氮會使燃燒中的木條發出爆鳴聲",
+          "氮會使石灰水立即變成乳濁",
+          "氮會使乾燥氯化鈷試紙變成粉紅色"
+        ],
+        correctIndex: 0,
+        fact: "由於氮非常不活躍，因此中學科學實驗室中沒有簡單的檢測方法去檢測氮。"
+      },
+      {
+        section: "7.1",
+        topic: "💨 7.1 空氣",
+        system: "第 06 區：消防安全系統",
+        caption: "氣體性質與日常生活應用對照",
+        visualSvg: SVG_HINTS.gasPropertiesApps,
+        question: "二氧化碳可用作滅火筒的滅火劑，這是利用了它的哪兩項性質？",
+        options: [
+          "不助燃，而且密度比空氣高",
+          "能助燃，而且密度比空氣低",
+          "沸點極低（−196 °C），且能溶於水",
+          "非常活躍，能與火焰產生化學反應"
+        ],
+        correctIndex: 0,
+        fact: "二氧化碳不助燃，且密度比空氣高，能下沉並覆蓋火源以隔絕空氣，因此適合用作滅火劑。"
+      },
+      {
+        section: "7.1",
+        topic: "💨 7.1 空氣",
+        system: "第 07 區：低溫冷凍艙",
+        caption: "乾冰在 −78 °C 的物理變化",
+        visualSvg: SVG_HINTS.gasPropertiesApps,
+        question: "固態二氧化碳（乾冰）常應用於舞台營造濃霧效果及保持食物冷凍，因為它在 −78 °C 時會怎樣？",
+        options: [
+          "不經過液態，直接由固態轉變成氣態",
+          "由固態熔化成液態二氧化碳",
+          "與空氣中的氧發生劇烈燃燒",
+          "使空氣中的氮凝結成冰塊"
+        ],
+        correctIndex: 0,
+        fact: "乾冰在 −78 °C 時會直接由固態轉變成氣態（昇華），過程中不經過液態，不會弄濕食物或舞台。"
+      },
+      {
+        section: "7.1",
+        topic: "💨 7.1 空氣",
+        system: "第 08 區：食品保鮮庫",
+        caption: "氮氣（−196 °C）在食品與醫學的應用",
+        visualSvg: SVG_HINTS.gasPropertiesApps,
+        question: "薯片包裝袋內常充入氮，而液態氮則用於冷藏活細胞或把食物急速冷凍，這分別利用了氮的什麼性質？",
+        options: [
+          "不活躍（防止食物變壞），以及沸點很低（−196 °C）",
+          "能助燃，以及在 −78 °C 直接昇華",
+          "密度比空氣高，以及能使石灰水變乳濁",
+          "能提供呼吸所需，以及在室溫下為液態"
+        ],
+        correctIndex: 0,
+        fact: "氮性質不活躍，可用於包裝食物防止氧化變壞；液態氮沸點極低（−196 °C），適合急速冷凍食物及冷藏活細胞。"
+      },
+      {
+        section: "7.1",
+        topic: "💨 7.1 空氣",
+        system: "第 09 區：醫療與工業艙",
+        caption: "氧氣的助燃性質與工業醫療用途",
+        visualSvg: SVG_HINTS.gasPropertiesApps,
+        question: "下列哪一項是「氧」的正確用途例子？",
+        options: [
+          "氣體燃料與氧混和燃燒產生高溫火焰，用以切割或焊接金屬",
+          "充入食品包裝袋內以防止食物受細菌分解",
+          "用作滅火筒內的滅火劑以撲滅電器火警",
+          "製成乾冰在舞台上營造白色濃霧效果"
+        ],
+        correctIndex: 0,
+        fact: "氧能助燃，與氣體燃料混和燃燒可產生極高溫火焰切割或焊接金屬；含氧量高的空氣亦可幫助呼吸困難的病人。"
+      },
+      {
+        section: "7.1",
+        topic: "💨 7.1 空氣",
+        system: "第 10 區：大氣微量氣體",
+        caption: "空氣中二氧化碳的正常含量",
+        visualSvg: SVG_HINTS.airPieChart,
+        question: "在大氣的正常空氣成分中，二氧化碳大約佔多少百分比？",
+        options: [
+          "0.04%",
+          "21%",
+          "78%",
+          "4%"
+        ],
+        correctIndex: 0,
+        fact: "大氣中二氧化碳的正常水平約為 0.04%。"
+      },
+
+      // =========================================================================
+      // 7.2 光合作用（10 題）
+      // =========================================================================
+      {
+        section: "7.2",
+        topic: "🌿 7.2 光合作用",
+        system: "第 01 區：太空溫室核心",
+        caption: "植物葉片的能量轉換示意圖",
+        visualSvg: SVG_HINTS.photosynthesisLeaf,
+        question: "植物進行光合作用時，把什麼能量轉換成食物中的化學能？",
+        options: [
+          "光能",
+          "熱能",
+          "電能",
+          "聲能"
+        ],
+        correctIndex: 0,
+        fact: "葉綠體內的葉綠素能吸收太陽的光能，在光合作用過程中把光能轉換成食物（葡萄糖）中的化學能。"
+      },
+      {
+        section: "7.2",
+        topic: "🌿 7.2 光合作用",
+        system: "第 02 區：葉綠體反應器",
+        caption: "光合作用的反應物與生成物示意圖",
+        visualSvg: SVG_HINTS.photosynthesisLeaf,
+        question: "下列哪一項正確寫出「光合作用的文字反應式」？",
+        options: [
+          "二氧化碳 + 水 →（光能、葉綠素）→ 食物（葡萄糖） + 氧",
+          "食物（葡萄糖） + 氧 → 二氧化碳 + 水",
+          "二氧化碳 + 氧 →（光能、葉綠素）→ 食物（葡萄糖） + 水",
+          "水 + 氧 →（光能、葉綠素）→ 澱粉 + 二氧化碳"
+        ],
+        correctIndex: 0,
+        fact: "光合作用的文字反應式：二氧化碳 + 水 →（在光能和葉綠素作用下）→ 食物（葡萄糖） + 氧。"
+      },
+      {
+        section: "7.2",
+        topic: "🌿 7.2 光合作用",
+        system: "第 03 區：能量儲存庫",
+        caption: "葡萄糖轉化與碘液澱粉檢測",
+        visualSvg: SVG_HINTS.starchTestSteps,
+        question: "光合作用生成的葡萄糖，除了供植物即時使用外，其餘會轉化為什麼物質儲存在細胞內候用？",
+        options: [
+          "澱粉",
+          "葉綠素",
+          "鹼石灰",
+          "碳酸氫鹽"
+        ],
+        correctIndex: 0,
+        fact: "部分葡萄糖供植物即時使用，其餘會轉化為澱粉儲存起來；澱粉會使棕色的碘液變成藍黑色。"
+      },
+      {
+        section: "7.2",
+        topic: "🌿 7.2 光合作用",
+        system: "第 04 區：澱粉檢測站 01",
+        caption: "檢測綠葉中澱粉的四個步驟",
+        visualSvg: SVG_HINTS.starchTestSteps,
+        question: "在檢測綠葉中澱粉的實驗中，第一步「把葉片放進沸水中加熱」的目的是什麼？",
+        options: [
+          "破壞葉細胞的細胞膜，讓酒精和碘液能進入細胞",
+          "溶解葉細胞中的葉綠素，以便觀察顏色變化",
+          "除去葉片上的酒精，並使葉片變軟",
+          "把葉片內的澱粉全部轉化為葡萄糖"
+        ],
+        correctIndex: 0,
+        fact: "沸水能殺死葉細胞並破壞細胞膜，讓之後的酒精和碘液更容易進入細胞。"
+      },
+      {
+        section: "7.2",
+        topic: "🌿 7.2 光合作用",
+        system: "第 05 區：澱粉檢測站 02",
+        caption: "步驟 2（熱酒精脫色）與步驟 3（熱水清洗）",
+        visualSvg: SVG_HINTS.starchTestSteps,
+        question: "檢測綠葉中澱粉時，為何要把葉片放進「熱酒精」中浸泡？",
+        options: [
+          "溶解葉細胞中的葉綠素，以免綠色干擾觀察碘液的顏色變化",
+          "破壞細胞膜，使葉片變得堅硬",
+          "為葉片提供進行光合作用所需的能量",
+          "中和葉片內的二氧化碳"
+        ],
+        correctIndex: 0,
+        fact: "熱酒精能溶解葉綠素，使葉片脫色，這樣加入碘液時便能清楚觀察是否變成藍黑色。"
+      },
+      {
+        section: "7.2",
+        topic: "🌿 7.2 光合作用",
+        system: "第 06 區：實驗準備室",
+        caption: "黑暗處放置 24 小時的脫澱粉處理",
+        visualSvg: SVG_HINTS.destarchAndControl,
+        question: "在進行探究光合作用所需條件的實驗前，我們必須把植物放在黑暗處至少 24 小時，這個步驟叫什麼？有何目的？",
+        options: [
+          "把葉片脫澱粉，確保葉片在實驗開始前不含澱粉",
+          "增加葉綠素含量，加快光合作用速率",
+          "使氣孔完全關閉，防止水分散失",
+          "讓葉片吸收更多二氧化碳"
+        ],
+        correctIndex: 0,
+        fact: "把植物放在黑暗處至少 24 小時可讓葉片把原有的澱粉耗盡（脫澱粉），確保實驗後檢出的澱粉全是在實驗期間生成的。"
+      },
+      {
+        section: "7.2",
+        topic: "🌿 7.2 光合作用",
+        system: "第 07 區：實驗設計原則",
+        caption: "受光照（實驗裝置）與遮光（對照裝置）比較",
+        visualSvg: SVG_HINTS.destarchAndControl,
+        question: "在探究實驗中，「對照裝置」與「實驗裝置」的差別是什麼？設立對照裝置有何作用？",
+        options: [
+          "對照裝置只欠缺要探究的因素，可確保觀察到的變化是由該探究因素造成",
+          "對照裝置完全不設任何條件，用以加快實驗速度",
+          "對照裝置改變所有因素，以比較不同植物的生長",
+          "對照裝置必須放在高溫環境中進行"
+        ],
+        correctIndex: 0,
+        fact: "對照裝置與實驗裝置的唯一差別在於欠缺了要探究的因素，用來排除其他因素的影響。"
+      },
+      {
+        section: "7.2",
+        topic: "🌿 7.2 光合作用",
+        system: "第 08 區：二氧化碳吸收劑",
+        caption: "透明袋內放置二氧化碳吸收劑的實驗裝置",
+        visualSvg: SVG_HINTS.sodaLimeSetup,
+        question: "在探究「二氧化碳是否光合作用所需條件」的實驗中，實驗人員會在對照裝置的透明袋內放入哪種化學品？",
+        options: [
+          "鹼石灰（用以吸收空氣中的二氧化碳）",
+          "碘液（用以檢測空氣中的二氧化碳）",
+          "氯化鈷（用以產生額外的二氧化碳）",
+          "乾冰（用以降低袋內溫度）"
+        ],
+        correctIndex: 0,
+        fact: "鹼石灰能吸收空氣中的二氧化碳，從而製造出缺乏二氧化碳的對照環境。"
+      },
+      {
+        section: "7.2",
+        topic: "🌿 7.2 光合作用",
+        system: "第 09 區：生態能量流動",
+        caption: "草原食物鏈：草 → 兔 → 狐狸",
+        visualSvg: SVG_HINTS.foodChainDiagram,
+        question: "在食物鏈「草 → 兔 → 狐狸」中，箭號（→）代表什麼？植物和動物分別擔當什麼角色？",
+        options: [
+          "「→」表示被後者吃掉（能量轉移）；植物是生產者，動物是消費者",
+          "「→」表示吃掉後者；植物是消費者，動物是生產者",
+          "「→」表示釋出氧氣；植物和動物都是生產者",
+          "「→」表示呼吸作用；草和兔都是消費者"
+        ],
+        correctIndex: 0,
+        fact: "食物鏈中的箭號表示「被後者吃掉」（化學能的轉移方向）；植物能自製食物是生產者，動物依賴其他生物提供食物是消費者。"
+      },
+      {
+        section: "7.2",
+        topic: "🌿 7.2 光合作用",
+        system: "第 10 區：生物圈維生意義",
+        caption: "光合作用對生態系統的兩大貢獻",
+        visualSvg: SVG_HINTS.photosynthesisLeaf,
+        question: "光合作用對地球上其他生物有哪兩項最重要的意義？",
+        options: [
+          "把光能轉換成化學能提供能量來源，並提供生物呼吸所需的氧",
+          "釋出二氧化碳供動物呼吸，並降低地球溫度",
+          "分解動物的遺體，並把氮轉化為澱粉",
+          "直接產生熱能，並吸收大氣中的氧"
+        ],
+        correctIndex: 0,
+        fact: "光合作用為其他生物提供能量來源（化學能）以及維持生命所需的氧。"
+      },
+
+      // =========================================================================
+      // 7.3 呼吸作用 & 7.4 植物的氣體交換（10 題）
+      // =========================================================================
+      {
+        section: "7.3_7.4",
+        topic: "🍃 7.3 呼吸作用",
+        system: "第 01 區：細胞動力爐",
+        caption: "呼吸作用的能量釋放示意圖",
+        visualSvg: SVG_HINTS.respirationEquation,
+        question: "生物透過「呼吸作用」達成什麼主要目的？",
+        options: [
+          "分解食物，把食物儲存的化學能釋放出來以支持身體活動",
+          "利用太陽的光能製造葡萄糖和氧",
+          "把二氧化碳轉化為澱粉儲存在細胞內",
+          "從空氣中吸收氮氣以製造蛋白質"
+        ],
+        correctIndex: 0,
+        fact: "透過呼吸作用，生物分解食物，把食物中的化學能轉換成其他有用的能量形式，支持身體活動。"
+      },
+      {
+        section: "7.3_7.4",
+        topic: "🍃 7.3 呼吸作用",
+        system: "第 02 區：生化反應艙",
+        caption: "呼吸作用的反應物與生成物示意圖",
+        visualSvg: SVG_HINTS.respirationEquation,
+        question: "下列哪一項是「呼吸作用」的正確文字反應式？",
+        options: [
+          "食物（葡萄糖） + 氧 → 二氧化碳 + 水",
+          "二氧化碳 + 水 → 食物（葡萄糖） + 氧",
+          "食物（葡萄糖） + 二氧化碳 → 氧 + 水",
+          "澱粉 + 水 → 葡萄糖 + 氧"
+        ],
+        correctIndex: 0,
+        fact: "呼吸作用一般需要氧，把食物（葡萄糖）分解，並生成二氧化碳和水。"
+      },
+      {
+        section: "7.3_7.4",
+        topic: "🍃 7.3 呼吸作用",
+        system: "第 03 區：動植物生理對比",
+        caption: "植物在光照與黑暗下的生理活動",
+        visualSvg: SVG_HINTS.plantGasExchange,
+        question: "綠色植物在什麼時候會進行「呼吸作用」？",
+        options: [
+          "無論在有光或黑暗的環境下，植物都時刻進行呼吸作用",
+          "只有在黑暗沒有陽光時才進行呼吸作用",
+          "只有在白天有陽光時才進行呼吸作用",
+          "植物只進行光合作用，從不進行呼吸作用"
+        ],
+        correctIndex: 0,
+        fact: "所有活細胞都需要能量維持生命，因此植物與動物一樣，在白天和黑夜都時刻進行呼吸作用。"
+      },
+      {
+        section: "7.3_7.4",
+        topic: "🍃 7.4 植物的氣體交換",
+        system: "第 04 區：酸鹼光譜儀",
+        caption: "碳酸氫鹽指示劑的三種顏色變化對照",
+        visualSvg: SVG_HINTS.indicatorColorScale,
+        question: "當試管內的二氧化碳水平「較大氣中的正常水平（約 0.04%）低」時，碳酸氫鹽指示劑會呈什麼顏色？",
+        options: [
+          "紫色",
+          "紅色",
+          "黃色",
+          "藍黑色"
+        ],
+        correctIndex: 0,
+        fact: "碳酸氫鹽指示劑的顏色變化：二氧化碳水平高（>0.04%）呈黃色；正常水平（約0.04%）呈紅色；水平低（<0.04%）呈紫色。"
+      },
+      {
+        section: "7.3_7.4",
+        topic: "🍃 7.4 植物的氣體交換",
+        system: "第 05 區：照光溫室測試",
+        caption: "有光環境與黑暗環境下植物的淨氣體交換",
+        visualSvg: SVG_HINTS.plantGasExchange,
+        question: "在充足光照的情況下，綠葉的光合作用速率與呼吸作用速率相比如何？淨氣體交換結果是什麼？",
+        options: [
+          "光合作用速率較呼吸作用速率高；淨吸入二氧化碳，淨釋出氧",
+          "呼吸作用速率較光合作用速率高；淨釋出二氧化碳，淨吸入氧",
+          "兩者速率完全相同；沒有任何氣體進出葉片",
+          "只有光合作用進行；呼吸作用完全停止"
+        ],
+        correctIndex: 0,
+        fact: "在有光的情況下，植物的光合作用速率高於呼吸作用速率，因此整體上淨吸入二氧化碳，並淨釋出氧。"
+      },
+      {
+        section: "7.3_7.4",
+        topic: "🍃 7.4 植物的氣體交換",
+        system: "第 06 區：照光指示劑實驗",
+        caption: "碳酸氫鹽指示劑顏色隨 CO₂ 水平變化",
+        visualSvg: SVG_HINTS.indicatorColorScale,
+        question: "把一片綠葉放進盛有紅色碳酸氫鹽指示劑的試管中，並置於強光下照射一段時間，指示劑會變成什麼顏色？",
+        options: [
+          "由紅色變成紫色（因為淨吸入二氧化碳，使試管內二氧化碳水平下降）",
+          "由紅色變成黃色（因為淨釋出二氧化碳，使試管內二氧化碳水平上升）",
+          "維持紅色不變（因為植物不吸收二氧化碳）",
+          "由紅色變成乳濁（因為釋出大量水汽）"
+        ],
+        correctIndex: 0,
+        fact: "強光下光合作用速率高於呼吸作用速率，綠葉淨吸入二氧化碳，令試管內二氧化碳水平低於 0.04%，指示劑由紅色變成紫色。"
+      },
+      {
+        section: "7.3_7.4",
+        topic: "🍃 7.4 植物的氣體交換",
+        system: "第 07 區：黑暗指示劑實驗",
+        caption: "黑暗環境下試管內氣體與指示劑變化",
+        visualSvg: SVG_HINTS.indicatorColorScale,
+        question: "在「黑暗」的情況下，植物進行什麼作用？盛有紅色碳酸氫鹽指示劑的試管會變成什麼顏色？",
+        options: [
+          "只有呼吸作用進行；淨釋出二氧化碳，指示劑由紅色變成黃色",
+          "只有光合作用進行；淨吸入二氧化碳，指示劑由紅色變成紫色",
+          "光合作用和呼吸作用同時停止；指示劑維持紅色",
+          "只有呼吸作用進行；淨釋出氧，指示劑變成藍色"
+        ],
+        correctIndex: 0,
+        fact: "黑暗中沒有光能，植物無法進行光合作用，只有呼吸作用進行，淨釋出二氧化碳，使指示劑由紅色變成黃色。"
+      },
+      {
+        section: "7.3_7.4",
+        topic: "🍃 7.4 植物的氣體交換",
+        system: "第 08 區：顯微表皮掃描",
+        caption: "葉片表皮上的氣體交換通道",
+        visualSvg: SVG_HINTS.stomataLeaf,
+        question: "陸生植物的氣體交換主要透過葉片上的哪個構造進行？",
+        options: [
+          "氣孔",
+          "氣囊",
+          "葉脈",
+          "根毛"
+        ],
+        correctIndex: 0,
+        fact: "植物的氣體交換（氧和二氧化碳的進出）主要透過葉片表皮上的氣孔進行。"
+      },
+      {
+        section: "7.3_7.4",
+        topic: "🍃 7.4 植物的氣體交換",
+        system: "第 09 區：氣體進出方向",
+        caption: "氣孔在白天的淨氣體流動示意圖",
+        visualSvg: SVG_HINTS.stomataLeaf,
+        question: "在白天陽光普照時，氣體如何透過綠葉的氣孔進行淨移動？",
+        options: [
+          "二氧化碳從空氣進入氣孔；氧從氣孔釋放到空氣中",
+          "氧從空氣進入氣孔；二氧化碳從氣孔釋放到空氣中",
+          "氮從空氣進入氣孔；二氧化碳從氣孔釋放到空氣中",
+          "只有水汽進出氣孔，氧和二氧化碳不會通過氣孔"
+        ],
+        correctIndex: 0,
+        fact: "在光的情況下，植物淨吸入二氧化碳（進入氣孔）並淨釋出氧（經氣孔排出）。"
+      },
+      {
+        section: "7.3_7.4",
+        topic: "🍃 7.3 & 7.4 綜合比較",
+        system: "第 10 區：雙作用對照台",
+        caption: "光合作用與呼吸作用的能量及物質轉化",
+        visualSvg: SVG_HINTS.respirationEquation,
+        question: "比較「光合作用」與「呼吸作用」，下列哪一項敘述是正確的？",
+        options: [
+          "光合作用儲存能量並製造食物；呼吸作用分解食物並釋放能量",
+          "光合作用釋出二氧化碳；呼吸作用吸收二氧化碳",
+          "光合作用在所有細胞中進行；呼吸作用只在有葉綠素的細胞中進行",
+          "光合作用在任何時間都進行；呼吸作用只在有光時進行"
+        ],
+        correctIndex: 0,
+        fact: "光合作用把光能轉化為食物中的化學能並釋出氧；呼吸作用則分解食物釋放能量，並消耗氧及釋出二氧化碳。"
+      },
+
+      // =========================================================================
+      // 7.5 動物的氣體交換（10 題）
+      // =========================================================================
+      {
+        section: "7.5",
+        topic: "🫁 7.5 動物的氣體交換",
+        system: "第 01 區：太空人氣體監測",
+        caption: "吸入的空氣與呼出的空氣成分及溫度比較",
+        visualSvg: SVG_HINTS.inhaledExhaledAir,
+        question: "與「吸入的空氣」相比，人體「呼出的空氣」有什麼特徵？",
+        options: [
+          "含有較少氧、較多二氧化碳、較多水汽，且溫度較高",
+          "含有較多氧、較少二氧化碳、較少水汽，且溫度較低",
+          "含有較少氧、較少二氧化碳、較多氮，且溫度相同",
+          "完全不含氧氣，百分之百都是二氧化碳"
+        ],
+        correctIndex: 0,
+        fact: "呼出的空氣比吸入的空氣含有較少氧（約16% vs 21%）、較多二氧化碳（約4% vs 0.04%）、較多水汽，且溫度較高。"
+      },
+      {
+        section: "7.5",
+        topic: "🫁 7.5 動物的氣體交換",
+        system: "第 02 區：呼吸道導航",
+        caption: "人體呼吸道構造與空氣流動路徑",
+        visualSvg: SVG_HINTS.respiratoryPathway,
+        question: "人體「吸氣」時，空氣流動的正確順序途徑是什麼？",
+        options: [
+          "鼻孔 → 鼻腔 → 氣管 → 支氣管 → 小支氣管（肺內） → 氣囊（肺內）",
+          "鼻孔 → 鼻腔 → 支氣管 → 氣管 → 氣囊 → 小支氣管",
+          "氣囊 → 小支氣管 → 支氣管 → 氣管 → 鼻腔 → 鼻孔",
+          "鼻孔 → 氣管 → 鼻腔 → 小支氣管 → 支氣管 → 氣囊"
+        ],
+        correctIndex: 0,
+        fact: "吸氣途徑：鼻孔 → 鼻腔 → 氣管 → 支氣管 → 小支氣管 → 氣囊；呼氣時則沿相反方向排出體外。"
+      },
+      {
+        section: "7.5",
+        topic: "🫁 7.5 動物的氣體交換",
+        system: "第 03 區：氣體交換核心",
+        caption: "肺部氣囊與微血管網示意圖",
+        visualSvg: SVG_HINTS.respiratoryAirSac,
+        question: "在人體的呼吸系統中，空氣與血液中的氧和二氧化碳主要在哪個部位進行交換？該部位被什麼包圍？",
+        options: [
+          "氣囊；氣囊被微血管包圍",
+          "氣管；氣管被軟骨環包圍",
+          "鼻腔；鼻腔被鼻毛包圍",
+          "橫膈膜；橫膈膜被肋骨包圍"
+        ],
+        correctIndex: 0,
+        fact: "肺內有無數微小的氣囊，氣囊被微血管密密包圍，是氣體交換的主要場所。"
+      },
+      {
+        section: "7.5",
+        topic: "🫁 7.5 動物的氣體交換",
+        system: "第 04 區：胸腔結構艙",
+        caption: "保護肺部的骨骼與帶動呼吸的肌肉",
+        visualSvg: SVG_HINTS.respiratoryPathway,
+        question: "肺由「肋骨籃」包圍和保護着，肋骨籃由哪三部分組成？又是由什麼帶動呼吸動作？",
+        options: [
+          "肋骨籃由肋骨、脊柱和胸骨組成；由肋間肌和橫膈膜的活動帶動呼吸",
+          "肋骨籃由鎖骨、胸骨和盆骨組成；由心臟跳動帶動呼吸",
+          "肋骨籃由氣管、支氣管和肺組成；由氣囊自行收縮帶動呼吸",
+          "肋骨籃由肋骨、肩胛骨和頭骨組成；由腹肌帶動呼吸"
+        ],
+        correctIndex: 0,
+        fact: "肋骨籃由肋骨、脊柱和胸骨組成，保護心肺；肋間肌和橫膈膜的收縮與舒張則帶動吸氣和呼氣。"
+      },
+      {
+        section: "7.5",
+        topic: "🫁 7.5 動物的氣體交換",
+        system: "第 05 區：氣囊微觀運作",
+        caption: "氣囊與微血管之間的氧和二氧化碳交換",
+        visualSvg: SVG_HINTS.respiratoryAirSac,
+        question: "在氣囊進行氣體交換時，氧和二氧化碳分別向哪個方向移動？",
+        options: [
+          "吸入空氣中的氧進入微血管內的血液；血液中的二氧化碳進入氣囊內的空氣中",
+          "氣囊內的二氧化碳進入微血管血液；血液中的氧進入氣囊排出體外",
+          "氧和二氧化碳同時從氣囊進入微血管血液中",
+          "氧和二氧化碳同時從微血管進入氣囊內"
+        ],
+        correctIndex: 0,
+        fact: "氣囊內氧濃度較高，氧進入微血管血液並運往全身細胞供呼吸作用；血液帶來的二氧化碳則進入氣囊，隨呼氣離開身體。"
+      },
+      {
+        section: "7.5",
+        topic: "🫁 7.5 動物的氣體交換",
+        system: "第 06 區：煙霧毒性分析 01",
+        caption: "香煙煙霧中的焦油對氣囊的影響",
+        visualSvg: SVG_HINTS.smokingEffects,
+        question: "香煙煙霧中的「焦油」進入肺部後，會如何減低氣體交換的效率？",
+        options: [
+          "焦油在肺內積聚並覆蓋部分氣囊表面，阻礙氣體交換",
+          "焦油與血液中的血紅素結合，降低血液攜氧能力",
+          "焦油使人產生強烈依賴而上癮",
+          "焦油使氣管軟骨變得過於堅硬"
+        ],
+        correctIndex: 0,
+        fact: "進入肺部的焦油會在肺內積聚，覆蓋部分氣囊表面，使氣體交換效率降低（焦油亦含致癌物質）。"
+      },
+      {
+        section: "7.5",
+        topic: "🫁 7.5 動物的氣體交換",
+        system: "第 07 區：煙霧毒性分析 02",
+        caption: "香煙煙霧中的一氧化碳對血液的影響",
+        visualSvg: SVG_HINTS.smokingEffects,
+        question: "香煙煙霧中的「一氧化碳」會對人體輸送氧氣造成什麼嚴重影響？",
+        options: [
+          "減低血液的攜氧能力，使從氣囊進入血液的氧減少",
+          "覆蓋氣囊表面，阻止二氧化碳排出",
+          "直接溶解氣囊壁，使氣囊表面積減少",
+          "刺激味蕾使人上癮"
+        ],
+        correctIndex: 0,
+        fact: "一氧化碳會減低血液的攜氧能力，導致血液能從氣囊吸收並運送到身體細胞的氧大幅減少。"
+      },
+      {
+        section: "7.5",
+        topic: "🫁 7.5 動物的氣體交換",
+        system: "第 08 區：煙霧毒性分析 03",
+        caption: "香煙煙霧化學品對氣囊壁的破壞",
+        visualSvg: SVG_HINTS.smokingEffects,
+        question: "香煙煙霧中的某些化學品會破壞氣囊壁，這會導致什麼後果？",
+        options: [
+          "使肺內進行氣體交換的表面積減少，降低氣體交換效率",
+          "使氣囊數量倍增，加快氧氣吸收",
+          "使呼出的空氣溫度大幅下降",
+          "使血液中的二氧化碳完全消失"
+        ],
+        correctIndex: 0,
+        fact: "氣囊壁受破壞會令多個小氣囊合併成大空腔，導致進行氣體交換的總表面積減少。"
+      },
+      {
+        section: "7.5",
+        topic: "🫁 7.5 動物的氣體交換",
+        system: "第 09 區：成癮物質檢測",
+        caption: "香煙煙霧的成癮物質檢測",
+        visualSvg: SVG_HINTS.smokingEffects,
+        question: "香煙煙霧中的哪一種物質會使吸煙者上癮？",
+        options: [
+          "尼古丁",
+          "焦油",
+          "一氧化碳",
+          "懸浮粒子"
+        ],
+        correctIndex: 0,
+        fact: "香煙煙霧中的尼古丁是一種令人上癮的物質，使吸煙者難以戒除煙癮。"
+      },
+      {
+        section: "7.5",
+        topic: "🫁 7.5 動物的氣體交換",
+        system: "第 10 區：健康警報中心",
+        caption: "長期吸煙引致的嚴重疾病",
+        visualSvg: SVG_HINTS.smokingEffects,
+        question: "長期吸煙危害健康，會大幅增加患上多種嚴重疾病的風險，下列哪一組全是吸煙引致的疾病？",
+        options: [
+          "中風、肺癌和心臟病",
+          "色盲、骨折和近視",
+          "壞血病、夜盲症和蛀牙",
+          "水痘、香港腳和偏頭痛"
+        ],
+        correctIndex: 0,
+        fact: "吸煙危害健康，會引致多種致命疾病，包括中風、肺癌和心臟病等。"
+      },
+
+      // =========================================================================
+      // 7.6 大自然中氧和二氧化碳的平衡 & 7.7 空氣質素（10 題）
+      // =========================================================================
+      {
+        section: "7.6_7.7",
+        topic: "🌍 7.6 大自然氣體平衡",
+        system: "第 01 區：生態圈平衡艙",
+        caption: "大自然中氧和二氧化碳的循環平衡",
+        visualSvg: SVG_HINTS.natureBalance,
+        question: "大自然中氧和二氧化碳的水平得以維持平衡，主要是透過哪兩個自然過程的互相配合？",
+        options: [
+          "生物進行呼吸作用，以及植物進行光合作用",
+          "動物進行光合作用，以及植物進行燃燒",
+          "海水蒸發，以及火山爆發",
+          "燃燒化石燃料，以及砍伐森林"
+        ],
+        correctIndex: 0,
+        fact: "生物進行呼吸作用（消耗氧、釋出二氧化碳）與植物進行光合作用（吸收二氧化碳、釋出氧），使大自然中兩種氣體維持平衡。"
+      },
+      {
+        section: "7.6_7.7",
+        topic: "🌍 7.6 大自然氣體平衡",
+        system: "第 02 區：人類活動監察",
+        caption: "干擾大自然二氧化碳平衡的人類活動",
+        visualSvg: SVG_HINTS.natureBalance,
+        question: "人類的哪些活動會干擾大自然中二氧化碳的平衡，導致大氣中的二氧化碳水平上升？",
+        options: [
+          "燃燒化石燃料和砍伐森林",
+          "植樹造林和減少用電",
+          "使用太陽能發電和步行上學",
+          "循環再造紙張和節約用水"
+        ],
+        correctIndex: 0,
+        fact: "燃燒化石燃料（如煤、石油、天然氣）會釋出大量二氧化碳，而砍伐森林則減少了吸收二氧化碳的植物，兩者皆破壞氣體平衡。"
+      },
+      {
+        section: "7.6_7.7",
+        topic: "🌍 7.6 大自然氣體平衡",
+        system: "第 03 區：大氣保溫層",
+        caption: "大氣層温室氣體困住太陽熱能示意圖",
+        visualSvg: SVG_HINTS.greenhouseEffect,
+        question: "什麼是「温室效應」？正常程度的温室效應對地球有什麼作用？",
+        options: [
+          "大氣中的温室氣體把太陽的熱能困住，使地球保持溫暖、適合生物生存",
+          "大氣層把所有太陽光反射回太空，使地球表面結冰",
+          "植物在玻璃温室內進行光合作用的過程",
+          "空氣污染物在城市上空形成酸雨的現象"
+        ],
+        correctIndex: 0,
+        fact: "温室效應是一種自然現象，大氣中的温室氣體（如二氧化碳）把太陽熱能困住，使地球保持溫暖，適合生物生存。"
+      },
+      {
+        section: "7.6_7.7",
+        topic: "🌍 7.6 大自然氣體平衡",
+        system: "第 04 區：氣候危機警報",
+        caption: "全球暖化的成因與嚴重後果",
+        visualSvg: SVG_HINTS.greenhouseEffect,
+        question: "大氣中二氧化碳水平不斷上升會加劇温室效應，造成「全球暖化」。下列哪一項「不是」全球暖化可能帶來的後果？",
+        options: [
+          "全球海平面大幅下降，露出更多陸地",
+          "極地生物因為失去生境而死亡",
+          "海平面上升，淹沒低窪地區",
+          "反常天氣（例如颱風、熱浪和乾旱）更頻密地發生"
+        ],
+        correctIndex: 0,
+        fact: "全球暖化會令極地冰川融化及海水膨脹，導致海平面上升（而非下降）淹沒低窪地區，並引致極地生物死亡、反常天氣頻生及物種滅絕。"
+      },
+      {
+        section: "7.6_7.7",
+        topic: "🌍 7.7 空氣質素",
+        system: "第 05 區：污染物來源追蹤",
+        caption: "發電站、工廠和汽車燃燒化石燃料",
+        visualSvg: SVG_HINTS.airQualityPollutants,
+        question: "二氧化硫、氮氧化物、臭氧、一氧化碳和懸浮粒子等主要空氣污染物，大多由什麼活動釋出？",
+        options: [
+          "發電站、工廠和汽車燃燒化石燃料時釋出",
+          "綠色植物在白天進行光合作用時釋出",
+          "海水在陽光照射下蒸發時釋出",
+          "人類與動物在睡眠呼吸時釋出"
+        ],
+        correctIndex: 0,
+        fact: "大多數空氣污染物均由發電站、工廠和汽車燃燒化石燃料時釋出。"
+      },
+      {
+        section: "7.6_7.7",
+        topic: "🌍 7.7 空氣質素",
+        system: "第 06 區：人體健康評估 01",
+        caption: "空氣污染物對眼睛的刺激作用",
+        visualSvg: SVG_HINTS.airQualityPollutants,
+        question: "下列哪一組空氣污染物會直接「刺激眼睛」？",
+        options: [
+          "二氧化硫、氮氧化物和臭氧",
+          "氮氣、氧氣和貴氣體",
+          "水汽、二氧化碳和氦氣",
+          "只有一氧化碳和懸浮粒子"
+        ],
+        correctIndex: 0,
+        fact: "二氧化硫、氮氧化物和臭氧會刺激人類的眼睛，引起不適。"
+      },
+      {
+        section: "7.6_7.7",
+        topic: "🌍 7.7 空氣質素",
+        system: "第 07 區：人體健康評估 02",
+        caption: "一氧化碳對血液及腦部的損害",
+        visualSvg: SVG_HINTS.airQualityPollutants,
+        question: "空氣污染物中的「一氧化碳」會對人體的「腦部」造成什麼損害？",
+        options: [
+          "降低血液的攜氧能力，使人感到暈眩和頭痛",
+          "直接刺激眼球表面，導致流眼水",
+          "使氣管壁增厚，引致支氣管炎",
+          "使肺部氣囊變成藍黑色"
+        ],
+        correctIndex: 0,
+        fact: "一氧化碳會降低血液的攜氧能力，令腦部缺氧，使人感到暈眩和頭痛。"
+      },
+      {
+        section: "7.6_7.7",
+        topic: "🌍 7.7 空氣質素",
+        system: "第 08 區：人體健康評估 03",
+        caption: "空氣污染物對呼吸系統的損害",
+        visualSvg: SVG_HINTS.airQualityPollutants,
+        question: "二氧化硫、氮氧化物、臭氧和「懸浮粒子」會對人體的「呼吸系統」造成什麼損害？",
+        options: [
+          "刺激喉嚨、氣管和肺，並使支氣管炎和哮喘患者的病情惡化",
+          "提高肺部氣體交換的效率",
+          "增加血液中的氧氣含量",
+          "使橫膈膜停止收縮"
+        ],
+        correctIndex: 0,
+        fact: "二氧化硫、氮氧化物、臭氧和懸浮粒子會刺激喉嚨、氣管和肺，並令支氣管炎及哮喘患者的病情惡化。"
+      },
+      {
+        section: "7.6_7.7",
+        topic: "🌍 7.7 空氣質素",
+        system: "第 09 區：香港環保監測網",
+        caption: "各區空氣質素監測站與健康指數",
+        visualSvg: SVG_HINTS.airQualityPollutants,
+        question: "香港政府公布「空氣質素健康指數」的主要目的是什麼？數據從何而來？",
+        options: [
+          "提醒市民空氣污染物可能引發的健康風險以便採取預防措施；數據由各區的空氣質素監測站量度所得",
+          "預測未來一星期的降雨量；數據由天文台衛星拍攝所得",
+          "計算每日的紫外線強度；數據由醫院急症室統計所得",
+          "量度室內冷氣機的耗電量；數據由電力公司提供"
+        ],
+        correctIndex: 0,
+        fact: "空氣質素健康指數由各區的空氣質素監測站量度污染物含量計算而成，旨在提醒市民健康風險並採取預防措施。"
+      },
+      {
+        section: "7.6_7.7",
+        topic: "🌍 7.6 & 7.7 綜合應用",
+        system: "第 10 區：守護地球行動",
+        caption: "空氣質素健康指數偏高時的預防措施",
+        visualSvg: SVG_HINTS.airQualityPollutants,
+        question: "在空氣質素健康指數處於「甚高」或「嚴重」水平時，心臟病或呼吸系統疾病患者應採取什麼預防措施？",
+        options: [
+          "減少或避免在戶外進行體力消耗及逗留時間",
+          "在馬路旁進行劇烈長跑訓練",
+          "打開所有面向繁忙馬路的窗戶通風",
+          "焚燒廢物以驅散空氣污染物"
+        ],
+        correctIndex: 0,
+        fact: "當空氣質素健康指數偏高時，高危人士應減少或避免戶外體力消耗及逗留在戶外，以降低吸入空氣污染物的健康風險。"
+      }
+    ];
+
+    // =========================================================================
+    // AUDIO & VOICE CONTROLLERS (完整保留 Web Audio API 音效與粵語語音朗讀)
+    // =========================================================================
+    class SpaceSoundFX {
+      constructor() {
+        this.enabled = true;
+        this.ctx = null;
+      }
+
+      playTone(freq, type, duration, delay = 0, volume = 0.12) {
+        if (!this.enabled) return;
+        try {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+          }
+          if (!this.ctx) return;
+          if (this.ctx.state === "suspended") this.ctx.resume();
+
+          const now = this.ctx.currentTime + delay;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(volume, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration);
+        } catch (err) {
+          // 安全忽略瀏覽器音訊限制錯誤
+        }
+      }
+
+      playClick() { this.playTone(520, "sine", 0.07, 0, 0.09); }
+      playCorrect() {
+        this.playTone(523.25, "triangle", 0.13, 0, 0.13);
+        this.playTone(659.25, "triangle", 0.13, 0.07, 0.13);
+        this.playTone(783.99, "triangle", 0.22, 0.14, 0.14);
+      }
+      playWrong() {
+        this.playTone(220, "sawtooth", 0.15, 0, 0.08);
+        this.playTone(185, "sawtooth", 0.2, 0.11, 0.08);
+      }
+    }
+
+    class VoiceNarrator {
+      constructor() {
+        this.autoRead = false;
+        this.supported = typeof window !== "undefined" && "speechSynthesis" in window;
+      }
+
+      setUI(isSpeaking, label) {
+        const waveform = document.getElementById("voiceWaveform");
+        const statusText = document.getElementById("voiceStatusText");
+        const btnText = document.getElementById("readAloudBtnText");
+        if (!waveform || !statusText || !btnText) return;
+
+        if (isSpeaking) {
+          waveform.classList.add("speaking");
+          statusText.textContent = label || "AI 粵語指揮官朗讀中...";
+          btnText.textContent = "停止朗讀";
+        } else {
+          waveform.classList.remove("speaking");
+          statusText.textContent = label || (this.supported ? "AI 粵語指揮官待命" : "瀏覽器不支援語音");
+          btnText.textContent = "朗讀題目";
+        }
+      }
+
+      stop() {
+        try {
+          if (this.supported) window.speechSynthesis.cancel();
+        } catch (err) {}
+        this.setUI(false);
+      }
+
+      speak(rawText, label = "AI 粵語指揮官朗讀中...") {
+        if (!this.supported) {
+          this.setUI(false, "瀏覽器不支援語音");
+          return;
+        }
+        try {
+          this.stop();
+          const cleanText = rawText
+            .replace(/−/g, "負 ")
+            .replace(/°C/g, "攝氏度")
+            .replace(/%/g, "個巴仙")
+            .replace(/→/g, "變成")
+            .replace(/\+/g, "加")
+            .replace(/O₂/g, "氧氣")
+            .replace(/H₂O/g, "水")
+            .replace(/CO₂/g, "二氧化碳")
+            .replace(/[💨🌿🍃🫁🌍🛰️🚀✅⚠️⭐🔥🌟]/g, "");
+
+          const utter = new SpeechSynthesisUtterance(cleanText);
+          utter.lang = "zh-HK";
+          utter.rate = 1.02;
+          utter.onstart = () => this.setUI(true, label);
+          utter.onend = () => this.setUI(false);
+          utter.onerror = () => this.setUI(false);
+          window.speechSynthesis.speak(utter);
+        } catch (err) {
+          this.setUI(false);
+        }
+      }
+    }
+
+    const sfx = new SpaceSoundFX();
+    const narrator = new VoiceNarrator();
+
+    // =========================================================================
+    // GAME STATE & DOM ELEMENTS
+    // =========================================================================
+    const LEADERBOARD_STORAGE_KEY = "hk_f1_unit7_space_station_leaderboard_v1";
+    let inMemoryLeaderboard = [];
+    let studentName = "太空學員";
+    let selectedSection = "ALL";
+    let activeQuestions = [];
+    let currentIndex = 0;
+    let score = 0;
+    let streak = 0;
+    let bestStreak = 0;
+    let missedQuestions = [];
+    let sectionStats = {};
+    let answeredCurrent = false;
+
+    const hudPanel = document.getElementById("hudPanel");
+    const startScreen = document.getElementById("startScreen");
+    const quizScreen = document.getElementById("quizScreen");
+    const debriefScreen = document.getElementById("debriefScreen");
+
+    const studentNameInput = document.getElementById("studentNameInput");
+    const hudStudentBadge = document.getElementById("hudStudentBadge");
+    const sectionGrid = document.getElementById("sectionGrid");
+    const launchBtn = document.getElementById("launchBtn");
+    const launchBtnText = document.getElementById("launchBtnText");
+
+    const hudSectionLabel = document.getElementById("hudSectionLabel");
+    const stationSvgWrap = document.getElementById("stationSvgWrap");
+    const stationPowerText = document.getElementById("stationPowerText");
+    const svgPanelL = document.getElementById("svgPanelL");
+    const svgPanelR = document.getElementById("svgPanelR");
+    const svgCore = document.getElementById("svgCore");
+    const svgBeacon = document.getElementById("svgBeacon");
+
+    const streakBadge = document.getElementById("streakBadge");
+    const starCounter = document.getElementById("starCounter");
+    const starCountNum = document.getElementById("starCountNum");
+    const sectorText = document.getElementById("sectorText");
+    const percentText = document.getElementById("percentText");
+    const progressFill = document.getElementById("progressFill");
+
+    const topicTag = document.getElementById("topicTag");
+    const systemTag = document.getElementById("systemTag");
+    const visualSvgContainer = document.getElementById("visualSvgContainer");
+    const visualCaption = document.getElementById("visualCaption");
+    const questionText = document.getElementById("questionText");
+    const optionsGrid = document.getElementById("optionsGrid");
+    const feedbackBox = document.getElementById("feedbackBox");
+    const feedbackTitle = document.getElementById("feedbackTitle");
+    const starRewardTag = document.getElementById("starRewardTag");
+    const feedbackFact = document.getElementById("feedbackFact");
+    const nextBtn = document.getElementById("nextBtn");
+    const nextBtnText = document.getElementById("nextBtnText");
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function getSectionDisplayName(sec) {
+      const names = {
+        ALL: "全部課題（綜合挑戰）",
+        "7.1": "7.1 空氣",
+        "7.2": "7.2 光合作用",
+        "7.3_7.4": "7.3 & 7.4 呼吸作用與植物氣體交換",
+        "7.5": "7.5 動物的氣體交換",
+        "7.6_7.7": "7.6 & 7.7 氣體平衡與空氣質素"
+      };
+      return names[sec] || "單元七：生物與空氣";
+    }
+
+    function selectSectionCard(btn) {
+      if (!btn) return;
+      sfx.playClick();
+      const sec = btn.getAttribute("data-section");
+      if (!sec) return;
+      selectedSection = sec;
+
+      sectionGrid.querySelectorAll(".section-choice-btn").forEach((b) => {
+        const isSelected = b === btn;
+        b.classList.toggle("selected", isSelected);
+        b.setAttribute("aria-pressed", isSelected ? "true" : "false");
+      });
+
+      launchBtnText.textContent =
+        selectedSection === "ALL"
+          ? "啟動全部課題綜合挑戰"
+          : `啟動 ${getSectionDisplayName(selectedSection)} 任務`;
+    }
+
+    // 供內聯點擊及事件委派雙重備援呼叫
+    window.__selectMissionSection = selectSectionCard;
+    window.__startScienceMission = () => startMission();
+
+    // 課題分節選擇器點擊與觸控事件
+    sectionGrid.addEventListener("click", (e) => {
+      const btn = e.target.closest(".section-choice-btn");
+      if (btn) selectSectionCard(btn);
+    });
+
+    sectionGrid.querySelectorAll(".section-choice-btn").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        selectSectionCard(btn);
+      });
+    });
+
+    function buildQuestionSet(sectionKey) {
+      let chosen = [];
+      if (sectionKey === "ALL") {
+        // 從 5 個課題分組中各隨機抽取 2 題 = 10 題
+        ["7.1", "7.2", "7.3_7.4", "7.5", "7.6_7.7"].forEach((sec) => {
+          const pool = shuffleArray(QUESTION_BANK.filter((q) => q.section === sec));
+          chosen.push(...pool.slice(0, 2));
+        });
+        chosen = shuffleArray(chosen);
+      } else {
+        chosen = shuffleArray(QUESTION_BANK.filter((q) => q.section === sectionKey));
+      }
+
+      // 隨機排列每題的選項順序
+      return chosen.map((q) => {
+        const correctText = q.options[q.correctIndex];
+        const shuffledOptions = shuffleArray(q.options);
+        return {
+          ...q,
+          options: shuffledOptions,
+          correctIndex: shuffledOptions.indexOf(correctText)
+        };
+      });
+    }
+
+    function updateStationVisuals() {
+      const powerPercent = 10 + score * 9;
+      stationPowerText.textContent = `${powerPercent}% ${
+        powerPercent === 100 ? "全面運作" : powerPercent >= 55 ? "系統穩定" : "電力不足"
+      }`;
+
+      if (powerPercent >= 73) {
+        stationPowerText.style.color = "#10b981";
+        stationSvgWrap.classList.add("powered");
+      } else if (powerPercent >= 46) {
+        stationPowerText.style.color = "#38bdf8";
+        stationSvgWrap.classList.remove("powered");
+      } else {
+        stationPowerText.style.color = "#fbbf24";
+        stationSvgWrap.classList.remove("powered");
+      }
+
+      svgPanelL.setAttribute("fill", score >= 2 ? "#0284c7" : "#334155");
+      svgPanelR.setAttribute("fill", score >= 5 ? "#0284c7" : "#334155");
+      svgCore.setAttribute("fill", score >= 7 ? "#10b981" : score >= 3 ? "#fbbf24" : "#f43f5e");
+      svgBeacon.setAttribute("fill", score >= 9 ? "#10b981" : "#64748b");
+    }
+
+    function spawnFlyingStar(sourceEl) {
+      try {
+        const startRect = sourceEl.getBoundingClientRect();
+        const targetRect = starCounter.getBoundingClientRect();
+        const star = document.createElement("div");
+        star.className = "flying-star";
+        star.textContent = "⭐";
+        const startX = startRect.left + startRect.width / 2 - 14;
+        const startY = startRect.top + startRect.height / 2 - 14;
+        const tx = targetRect.left + targetRect.width / 2 - 14 - startX;
+        const ty = targetRect.top + targetRect.height / 2 - 14 - startY;
+
+        star.style.left = `${startX}px`;
+        star.style.top = `${startY}px`;
+        star.style.setProperty("--tx", `${tx}px`);
+        star.style.setProperty("--ty", `${ty}px`);
+        document.body.appendChild(star);
+
+        setTimeout(() => {
+          star.remove();
+          starCounter.classList.add("bounce");
+          setTimeout(() => starCounter.classList.remove("bounce"), 240);
+        }, 580);
+      } catch (err) {}
+    }
+
+    function startMission() {
+      sfx.playClick();
+      narrator.stop();
+
+      const rawName = (studentNameInput.value || "").trim();
+      studentName = rawName.length > 0 ? rawName : "太空學員";
+      hudStudentBadge.textContent = `👨‍🚀 ${studentName}`;
+
+      activeQuestions = buildQuestionSet(selectedSection);
+      currentIndex = 0;
+      score = 0;
+      streak = 0;
+      bestStreak = 0;
+      missedQuestions = [];
+      sectionStats = {};
+
+      hudSectionLabel.textContent = getSectionDisplayName(selectedSection);
+      starCountNum.textContent = "0";
+      streakBadge.classList.add("hidden");
+      updateStationVisuals();
+
+      startScreen.classList.add("hidden");
+      debriefScreen.classList.add("hidden");
+      hudPanel.classList.remove("hidden");
+      quizScreen.classList.remove("hidden");
+
+      renderQuestion();
+    }
+
+    function buildQuestionSpeech(q) {
+      const letters = ["A", "B", "C", "D"];
+      const opts = q.options.map((o, i) => `選項 ${letters[i]}：${o}。`).join(" ");
+      return `第 ${currentIndex + 1} 區。${q.question} ${opts}`;
+    }
+
+    function renderQuestion() {
+      answeredCurrent = false;
+      const q = activeQuestions[currentIndex];
+      const total = activeQuestions.length;
+
+      sectorText.textContent = `第 ${currentIndex + 1} 區 / 共 ${total} 區`;
+      const pct = Math.round((currentIndex / total) * 100);
+      percentText.textContent = `已完成 ${pct}%`;
+      progressFill.style.width = `${pct}%`;
+
+      topicTag.textContent = q.topic;
+      systemTag.textContent = q.system;
+      visualSvgContainer.innerHTML = q.visualSvg;
+      visualCaption.textContent = q.caption;
+      questionText.textContent = q.question;
+
+      feedbackBox.classList.add("hidden");
+      feedbackBox.classList.remove("success", "error");
+
+      const letters = ["A", "B", "C", "D"];
+      optionsGrid.innerHTML = "";
+
+      q.options.forEach((optionText, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option-btn";
+        btn.innerHTML = `
+          <span class="option-letter">${letters[idx]}</span>
+          <span>${optionText}</span>
+        `;
+        btn.addEventListener("click", () => handleAnswer(idx, btn));
+        optionsGrid.appendChild(btn);
+      });
+
+      if (narrator.autoRead) {
+        narrator.speak(buildQuestionSpeech(q), `正在朗讀第 ${currentIndex + 1} 區題目...`);
+      } else {
+        narrator.stop();
+      }
+    }
+
+    function handleAnswer(selectedIndex, clickedBtn) {
+      if (answeredCurrent) return;
+      answeredCurrent = true;
+
+      const q = activeQuestions[currentIndex];
+      const isCorrect = selectedIndex === q.correctIndex;
+      const allBtns = optionsGrid.querySelectorAll(".option-btn");
+
+      allBtns.forEach((btn, idx) => {
+        btn.disabled = true;
+        if (idx === q.correctIndex) {
+          btn.classList.add("correct");
+        } else if (idx === selectedIndex && !isCorrect) {
+          btn.classList.add("wrong");
+        } else {
+          btn.classList.add("dimmed");
+        }
+      });
+
+      const completedPct = Math.round(((currentIndex + 1) / activeQuestions.length) * 100);
+      percentText.textContent = `已完成 ${completedPct}%`;
+      progressFill.style.width = `${completedPct}%`;
+
+      if (!sectionStats[q.section]) {
+        sectionStats[q.section] = { correct: 0, total: 0 };
+      }
+      sectionStats[q.section].total++;
+
+      if (isCorrect) {
+        score++;
+        streak++;
+        sectionStats[q.section].correct++;
+        if (streak > bestStreak) bestStreak = streak;
+
+        sfx.playCorrect();
+        starCountNum.textContent = score;
+        spawnFlyingStar(clickedBtn);
+        updateStationVisuals();
+
+        if (streak >= 2) {
+          streakBadge.textContent = `🔥 ${streak}連勝！`;
+          streakBadge.classList.remove("hidden");
+        }
+
+        feedbackBox.classList.add("success");
+        feedbackTitle.textContent = `✅ ${q.system} 校準成功！`;
+        starRewardTag.textContent = "+1 ⭐ 能量星";
+        starRewardTag.style.background = "var(--gold)";
+
+        if (narrator.autoRead) {
+          narrator.speak(`答對了！${q.fact}`, "正在講解科學原理...");
+        }
+      } else {
+        streak = 0;
+        streakBadge.classList.add("hidden");
+        sfx.playWrong();
+
+        missedQuestions.push({
+          question: q.question,
+          correctAnswer: q.options[q.correctIndex]
+        });
+
+        feedbackBox.classList.add("error");
+        feedbackTitle.textContent = "⚠️ 參數校準偏差";
+        starRewardTag.textContent = "0 ⭐";
+        starRewardTag.style.background = "#94a3b8";
+
+        if (narrator.autoRead) {
+          narrator.speak(`答錯了。正確答案是：${q.options[q.correctIndex]}。${q.fact}`, "正在講解科學原理...");
+        }
+      }
+
+      feedbackFact.textContent = q.fact;
+      nextBtnText.textContent = currentIndex === activeQuestions.length - 1 ? "查看任務總結報告" : "前往下一區";
+      feedbackBox.classList.remove("hidden");
+    }
+
+    function saveAndRenderLeaderboard(finalPower) {
+      let records = [...inMemoryLeaderboard];
+      try {
+        const saved = localStorage.getItem(LEADERBOARD_STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed)) records = parsed;
+        }
+      } catch (err) {
+        // 沙盒 iFrame 環境安全使用記憶體陣列
+      }
+
+      const currentEntryId = Date.now();
+      const newRecord = {
+        id: currentEntryId,
+        name: studentName,
+        section: getSectionDisplayName(selectedSection),
+        score: score,
+        power: finalPower
+      };
+
+      records.push(newRecord);
+      records.sort((a, b) => b.score - a.score || b.id - a.id);
+      records = records.slice(0, 15);
+      inMemoryLeaderboard = [...records];
+
+      try {
+        localStorage.setItem(LEADERBOARD_STORAGE_KEY, JSON.stringify(records));
+      } catch (err) {}
+
+      const tbody = document.getElementById("leaderboardBody");
+      tbody.innerHTML = "";
+
+      records.forEach((rec, index) => {
+        const tr = document.createElement("tr");
+        if (rec.id === currentEntryId) {
+          tr.className = "current-student-row";
+        }
+        const medal = index === 0 ? "🥇" : index === 1 ? "🥈" : index === 2 ? "🥉" : `#${index + 1}`;
+        tr.innerHTML = `
+          <td>${medal}</td>
+          <td>${rec.name}${rec.id === currentEntryId ? " (本次)" : ""}</td>
+          <td>${rec.section}</td>
+          <td>${rec.score} / 10 ⭐</td>
+          <td>${rec.power}%</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderTopicPerformanceChart() {
+      const perfBarList = document.getElementById("perfBarList");
+      const overallAccuracyTag = document.getElementById("overallAccuracyTag");
+      perfBarList.innerHTML = "";
+
+      const overallPct = Math.round((score / activeQuestions.length) * 100);
+      overallAccuracyTag.textContent = `總準確率 ${overallPct}%`;
+
+      const order = ["7.1", "7.2", "7.3_7.4", "7.5", "7.6_7.7"];
+      order.forEach((secKey) => {
+        const stat = sectionStats[secKey];
+        if (!stat) return;
+        const pct = Math.round((stat.correct / stat.total) * 100);
+        const barColor = pct >= 80 ? "#10b981" : pct >= 50 ? "#06b6d4" : "#f43f5e";
+
+        const row = document.createElement("div");
+        row.className = "perf-bar-row";
+        row.innerHTML = `
+          <div class="perf-bar-meta">
+            <span>${getSectionDisplayName(secKey)}</span>
+            <span>${stat.correct} / ${stat.total} 題 (${pct}%)</span>
+          </div>
+          <div class="perf-bar-track">
+            <div class="perf-bar-fill" style="width: ${pct}%; background-color: ${barColor};"></div>
+          </div>
+        `;
+        perfBarList.appendChild(row);
+      });
+    }
+
+    function nextStep() {
+      sfx.playClick();
+      narrator.stop();
+      currentIndex++;
+      if (currentIndex < activeQuestions.length) {
+        renderQuestion();
+      } else {
+        showDebrief();
+      }
+    }
+
+    function showDebrief() {
+      narrator.stop();
+      quizScreen.classList.add("hidden");
+      hudPanel.classList.add("hidden");
+      debriefScreen.classList.remove("hidden");
+
+      const finalPower = 10 + score * 9;
+      document.getElementById("finalScoreNum").textContent = score;
+      document.getElementById("finalStudentStat").textContent = `👨‍🚀 ${studentName}`;
+      document.getElementById("finalSectionStat").textContent = getSectionDisplayName(selectedSection);
+      document.getElementById("finalPowerStat").textContent = `${finalPower}% ${finalPower === 100 ? "全面運作" : "正常運作"}`;
+      document.getElementById("finalStreakStat").textContent = `🔥 連續答對 ${bestStreak} 題`;
+
+      renderTopicPerformanceChart();
+      saveAndRenderLeaderboard(finalPower);
+
+      const rankBadge = document.getElementById("rankBadge");
+      const debriefHeadline = document.getElementById("debriefHeadline");
+      const debriefMessage = document.getElementById("debriefMessage");
+
+      if (score >= 9) {
+        rankBadge.textContent = `👑 宇宙首席科學指揮官 • ${studentName}`;
+        debriefHeadline.textContent = "太空站 100% 拯救成功！";
+        debriefMessage.textContent = `太厲害了，${studentName}！你已經完全掌握「單元七：生物與空氣」的核心概念！`;
+      } else if (score >= 7) {
+        rankBadge.textContent = `🚀 首席科學官 • ${studentName}`;
+        debriefHeadline.textContent = "任務圓滿達成！";
+        debriefMessage.textContent = `做得很好，${studentName}！軌道實驗室維生系統已恢復穩定並安全運行。`;
+      } else if (score >= 5) {
+        rankBadge.textContent = `🛰️ 太空站工程師 • ${studentName}`;
+        debriefHeadline.textContent = "太空站已初步穩定！";
+        debriefMessage.textContent = `不錯的嘗試，${studentName}！重溫錯題解析並再次挑戰，集齊全部 10 顆能量星吧！`;
+      } else {
+        rankBadge.textContent = `👨‍🚀 實習太空員 • ${studentName}`;
+        debriefHeadline.textContent = "後備維生系統啟動！";
+        debriefMessage.textContent = `繼續加油，${studentName}！細閱溫習筆記與題目解析後再戰一次，一定會更進步！`;
+      }
+
+      const starsShowcase = document.getElementById("starsShowcase");
+      starsShowcase.innerHTML = "";
+      for (let i = 0; i < 10; i++) {
+        const span = document.createElement("span");
+        span.textContent = "⭐";
+        span.className = i < score ? "star-slot" : "star-slot missed";
+        starsShowcase.appendChild(span);
+      }
+
+      const toggleReviewBtn = document.getElementById("toggleReviewBtn");
+      const reviewList = document.getElementById("reviewList");
+      const missedCountSpan = document.getElementById("missedCountSpan");
+
+      reviewList.classList.add("hidden");
+      reviewList.innerHTML = "";
+
+      if (missedQuestions.length > 0) {
+        missedCountSpan.textContent = missedQuestions.length;
+        toggleReviewBtn.classList.remove("hidden");
+        missedQuestions.forEach((item) => {
+          const div = document.createElement("div");
+          div.className = "review-item";
+          div.innerHTML = `
+            <div class="review-item-q">❓ ${item.question}</div>
+            <div class="review-item-a">✅ 正確答案：${item.correctAnswer}</div>
+          `;
+          reviewList.appendChild(div);
+        });
+      } else {
+        toggleReviewBtn.classList.add("hidden");
+      }
+    }
+
+    function returnToSectionMenu() {
+      sfx.playClick();
+      narrator.stop();
+      debriefScreen.classList.add("hidden");
+      quizScreen.classList.add("hidden");
+      hudPanel.classList.add("hidden");
+      startScreen.classList.remove("hidden");
+    }
+
+    // =========================================================================
+    // DIRECT EVENT LISTENERS
+    // =========================================================================
+    launchBtn.addEventListener("click", startMission);
+    document.getElementById("replayBtn").addEventListener("click", startMission);
+    document.getElementById("changeSectionBtn").addEventListener("click", returnToSectionMenu);
+    nextBtn.addEventListener("click", nextStep);
+
+    document.getElementById("readAloudBtn").addEventListener("click", () => {
+      try {
+        if (window.speechSynthesis && window.speechSynthesis.speaking) {
+          narrator.stop();
+        } else {
+          const q = activeQuestions[currentIndex];
+          if (!q) return;
+          narrator.speak(
+            answeredCurrent ? q.fact : buildQuestionSpeech(q),
+            answeredCurrent ? "正在講解科學原理..." : `正在朗讀第 ${currentIndex + 1} 區題目...`
+          );
+        }
+      } catch (err) {}
+    });
+
+    document.getElementById("voiceAutoBtn").addEventListener("click", () => {
+      narrator.autoRead = !narrator.autoRead;
+      document.getElementById("voiceAutoIcon").textContent = narrator.autoRead ? "🗣️" : "🤐";
+      document.getElementById("voiceAutoLabel").textContent = narrator.autoRead ? "自動語音：開" : "自動語音：關";
+      document.getElementById("voiceAutoBtn").classList.toggle("active-voice", narrator.autoRead);
+
+      if (!narrator.autoRead) {
+        narrator.stop();
+      } else if (!quizScreen.classList.contains("hidden")) {
+        const q = activeQuestions[currentIndex];
+        if (q) narrator.speak(answeredCurrent ? q.fact : buildQuestionSpeech(q));
+      }
+    });
+
+    document.getElementById("toggleReviewBtn").addEventListener("click", () => {
+      sfx.playClick();
+      document.getElementById("reviewList").classList.toggle("hidden");
+    });
+
+    document.getElementById("clearChartBtn").addEventListener("click", () => {
+      sfx.playClick();
+      inMemoryLeaderboard = [];
+      try {
+        localStorage.removeItem(LEADERBOARD_STORAGE_KEY);
+      } catch (err) {}
+      document.getElementById("leaderboardBody").innerHTML = `
+        <tr>
+          <td colspan="5" style="text-align: center; color: #64748b; padding: 12px;">已清除歷史排行榜紀錄</td>
+        </tr>
+      `;
+    });
+
+    document.getElementById("soundToggleBtn").addEventListener("click", () => {
+      sfx.enabled = !sfx.enabled;
+      document.getElementById("soundIcon").textContent = sfx.enabled ? "🔊" : "🔇";
+      document.getElementById("soundLabel").textContent = sfx.enabled ? "音效：開" : "音效：關";
+      if (sfx.enabled) sfx.playClick();
+    });
+  </script>
+</body>
+</html>
